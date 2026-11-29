@@ -66,6 +66,7 @@
     var b = $('bCouronne');
     if (!b) return;
     if (!CR || !cui()) { b.classList.add('hide'); return; }
+    b.classList.remove('hide');
     var ok = CR.actif();
     b.innerHTML = ok ? '⚜️ Édition Couronne <small>débloquée</small>' : '⚜️ Édition Couronne';
     b.classList.toggle('debloquee', ok);

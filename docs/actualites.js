@@ -8,6 +8,14 @@
    Attention : garde bien les guillemets "..." et la virgule entre chaque bloc. */
 var ACTUALITES = [
   {
+    date: "2026-11-29",
+    categorie: "site",
+    titre: "Imperium of Wars arrive sur itch.io, et on a un Ko-fi !",
+    texte: "Imperium of Wars se joue maintenant aussi sur itch.io, gratuitement, dans ton navigateur. Tu préfères jouer sur PC, hors ligne ? La version Windows est en vente sur itch.io à 4,99 $, avec l'Édition Couronne incluse : 3 campagnes en plus, religions et croisades, intrigues, dynastie et 4 quêtes. Et si tu aimes ce qu'on fait (jeux, mods CK3, serveur Minecraft), tu peux nous offrir un café sur Ko-fi (ko-fi.com/lesnaufrages) : ça aide à payer les serveurs et à sortir la suite. Merci à tous !",
+    lien: "https://lesnaufrages.itch.io/imperium-of-wars-couronne",
+    bouton: "Voir la version PC sur itch.io"
+  },
+  {
     date: "2026-11-14",
     categorie: "minecraft",
     epingle: true,

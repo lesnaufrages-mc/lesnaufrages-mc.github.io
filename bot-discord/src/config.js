@@ -25,6 +25,8 @@ export const config = {
   salonActus: env.SALON_ACTUS_ID || null,
   roleArrivant: env.ROLE_ARRIVANT_ID || null,
   roleNotif: env.ROLE_NOTIF_ID || null,
+  // Rôle « Notif Annonce » mentionné par les annonces automatiques (au lieu de @everyone)
+  roleNotifAnnonce: env.ROLE_NOTIF_ANNONCE_ID || '828255155005947914',
   rappelHeure: Number(env.RAPPEL_HEURE ?? 9),
 };
 

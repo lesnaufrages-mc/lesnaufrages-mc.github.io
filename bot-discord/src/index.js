@@ -29,7 +29,7 @@ import { commandeTraduction } from './traduction.js';
 import { donnerSeparateurs, surveillerSeparateurs } from './separateurs-membres.js';
 import { verifierTags, changementUtilisateur, verifierAnniversaires, rappelVote, promotions, palierBoost, actionsCommunaute } from './communaute.js';
 import { actionsTournoi, interactionTournoi } from './tournois.js';
-import { preparerCroissance, verifierConcours, arriveeInvitation, departInvitation, messageBump, actionsCroissance } from './croissance.js';
+import { preparerCroissance, verifierConcours, corrigerAnnoncesConcours, arriveeInvitation, departInvitation, messageBump, actionsCroissance } from './croissance.js';
 
 verifierConfig();
 
@@ -102,6 +102,7 @@ client.once(Events.ClientReady, async (c) => {
   setTimeout(() => verifierTags(guild).catch((e) => console.error('Tags :', e.message)), 120_000);
   setInterval(() => verifierTags(guild).catch((e) => console.error('Tags :', e.message)), 6 * 3600_000);
   setInterval(() => verifierAnniversaires(guild).catch((e) => console.error('Anniversaires :', e.message)), 60_000);
+  setTimeout(() => corrigerAnnoncesConcours(c).catch((e) => console.error('Concours :', e.message)), 30_000);
   setInterval(() => verifierConcours(c).catch((e) => console.error('Concours :', e.message)), 60_000);
   setInterval(() => rappelVote(guild).catch((e) => console.error('Rappel vote :', e.message)), 60_000);
   c.on(Events.UserUpdate, (a, n) => changementUtilisateur(a, n, guild).catch(() => {}));

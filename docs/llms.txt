@@ -1,0 +1,29 @@
+# Les Naufragés
+
+> Petit studio indépendant francophone (Belgique) : jeux gratuits dans le navigateur, un serveur Minecraft semi-factions Java et Bedrock, des mods Crusader Kings III et une communauté Discord. Site : https://lesnaufrages.net
+
+## Jeux gratuits
+- [Mot Mystère](https://lesnaufrages.net/jouer/) : le mot du jour en français, 5 lettres, 6 essais, le même mot pour tout le monde, avec une histoire à suivre (le Journal du naufragé). Gratuit, sans inscription.
+- [Mot Mystère entre amis](https://lesnaufrages.net/amis/) : créer un mot pour un ami ou faire jouer son chat en live.
+- [CLUTCH](https://lesnaufrages.net/esport/) : quiz esport quotidien, 10 questions par jour (LoL, CS2, Valorant, Dota 2, Fortnite).
+- [Imperium of Wars](https://lesnaufrages.net/strategie/) : jeu de stratégie historique de 771 à 1800, batailles en 3D, mobile et PC.
+- [Ferrum et Fides](https://lesnaufrages.net/croisade/) : démo 3D sur la première croisade (1096-1099).
+
+## Guides
+- [Tous les guides](https://lesnaufrages.net/guides/)
+- [Guide Mot Mystère](https://lesnaufrages.net/guides/mot-mystere/)
+- [Guide CLUTCH](https://lesnaufrages.net/guides/clutch/)
+- [Guide Imperium of Wars](https://lesnaufrages.net/guides/imperium-of-wars/)
+- [Guide Ferrum et Fides](https://lesnaufrages.net/guides/ferrum-et-fides/)
+- [Guide de Naufragés Studio](https://lesnaufrages.net/montage/guide/) : logiciel de montage vidéo gratuit.
+
+## Communauté
+- [Serveur Minecraft](https://lesnaufrages.net/#serveur) : naufragesmc.mine.fun (Java et Bedrock, port Bedrock 30603).
+- [Forum](https://lesnaufrages.net/forum/)
+- [Actualités](https://lesnaufrages.net/actualites)
+- [Discord](https://discord.gg/Xdkzj8bZnk)
+- [Soutenir le projet](https://lesnaufrages.net/soutien/)
+- [Presse et créateurs](https://lesnaufrages.net/presse/)
+
+## Contact
+- lesnaufragees@gmail.com

@@ -1,6 +1,6 @@
 // Imperium of Wars : le jeu marche hors ligne une fois installé.
 // Change VERSION à chaque mise à jour du jeu pour que les joueurs reçoivent la nouvelle version.
-var VERSION = 'imperium-v16';
+var VERSION = 'imperium-v17';
 // La liste des vrais tableaux (portraits), pour les garder aussi hors ligne.
 try { importScripts('tableaux.js?v=15'); } catch (e) {}
 var FICHIERS = [

@@ -232,23 +232,43 @@ export async function verifierConcours(client) {
   const precedent = t.m === 1 ? `${t.a - 1}-12` : `${t.a}-${String(t.m - 1).padStart(2, '0')}`;
   const etat = lire(F_CONCOURS, {});
   if (etat.dernier === precedent) return;
-  ecrire(F_CONCOURS, { dernier: precedent });
+  ecrire(F_CONCOURS, { ...etat, dernier: precedent });
   const top = topDuMois(data(), precedent);
   const nomMois = new Date(`${precedent}-15`).toLocaleDateString('fr-BE', { month: 'long', year: 'numeric' });
   const salon = await client.channels.fetch(SALON_ANNONCES).catch(() => null);
   const medailles = ['🥇', '🥈', '🥉'];
+  const role = config.roleNotifAnnonce;
   await salon?.send({
-    content: '@everyone',
+    content: `<@&${role}>`,
     embeds: [new EmbedBuilder().setColor(0xf1c40f).setTitle(`🏆 Concours d'invitations · ${nomMois}`)
       .setDescription(top.length
         ? `${top.map((x, k) => `${medailles[k]} <@${x.id}> · **${x.n}** invité${x.n > 1 ? 's' : ''}`).join('\n')}\n\nBravo ! Le grade **VIP** en jeu arrive très vite 🎁\n\nNouveau mois, nouveau concours : \`/mon-lien\` pour participer !`
         : 'Personne n\'a invité de nouveaux naufragés ce mois-ci… Ce mois-ci, la place est libre : `/mon-lien` !')],
-    allowedMentions: { parse: ['everyone'], users: top.map((x) => x.id) },
+    allowedMentions: { roles: [role], users: top.map((x) => x.id) },
   }).catch(() => {});
   if (top.length) {
     const staff = await client.channels.fetch(SALON_ANNONCE_STAFF).catch(() => null);
     await staff?.send({ content: `🎁 **À faire** : donner le grade **VIP** en jeu aux gagnants du concours de ${nomMois} : ${top.map((x) => `<@${x.id}>`).join(', ')}.`, allowedMentions: { users: [] } }).catch(() => {});
   }
+}
+
+// Une seule fois : remplace « @everyone » par le rôle Notif Annonce sur les annonces du concours
+// déjà postées (une modification ne renvoie pas de notification).
+export async function corrigerAnnoncesConcours(client) {
+  const etat = lire(F_CONCOURS, {});
+  if (etat.mentionCorrigee) return;
+  const salon = await client.channels.fetch(SALON_ANNONCES).catch(() => null);
+  const msgs = await salon?.messages.fetch({ limit: 50 }).catch(() => null);
+  if (!msgs) return;
+  let n = 0;
+  for (const m of msgs.values()) {
+    if (m.author.id !== client.user.id || !m.content.includes('@everyone')) continue;
+    if (!m.embeds.some((e) => e.title?.includes('Concours d\'invitations'))) continue;
+    const ok = await m.edit({ content: m.content.replace('@everyone', `<@&${config.roleNotifAnnonce}>`), allowedMentions: { parse: [] } }).then(() => true).catch((e) => { console.error('Concours :', e.message); return false; });
+    if (ok) n++;
+  }
+  ecrire(F_CONCOURS, { ...lire(F_CONCOURS, {}), mentionCorrigee: true });
+  console.log(`Concours : ${n} annonce(s) passée(s) de @everyone au rôle Notif Annonce.`);
 }
 
 // --- Commandes ---

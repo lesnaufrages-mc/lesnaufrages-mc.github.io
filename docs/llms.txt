@@ -1,6 +1,6 @@
 # Les Naufragés
 
-> Petit studio indépendant francophone (Belgique) : jeux gratuits dans le navigateur, un serveur Minecraft semi-factions Java et Bedrock, des mods Crusader Kings III et une communauté Discord. Site : https://lesnaufrages.net
+> Petit studio indépendant francophone (Belgique) : jeux gratuits dans le navigateur, un serveur Minecraft semi-factions Java et Bedrock, des mods Crusader Kings III et Mount & Blade II: Bannerlord (Legio Invicta, Legio Prodita, Amor et Imperium sur Nexus Mods) et une communauté Discord. Site : https://lesnaufrages.net
 
 ## Jeux gratuits
 - [Mot Mystère](https://lesnaufrages.net/jouer/) : le mot du jour en français, 5 lettres, 6 essais, le même mot pour tout le monde, avec une histoire à suivre (le Journal du naufragé). Gratuit, sans inscription.

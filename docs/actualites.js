@@ -8,6 +8,14 @@
    Attention : garde bien les guillemets "..." et la virgule entre chaque bloc. */
 var ACTUALITES = [
   {
+    date: "2026-12-03",
+    categorie: "site",
+    titre: "Nos mods Mount & Blade II: Bannerlord sont sortis",
+    texte: "Trois mods gratuits pour Bannerlord (v1.5.7, War Sails compris), sur Nexus Mods et le Steam Workshop. Legio Invicta ajoute un arbre de troupes de légion romaine. Legio Prodita, son petit add-on, donne ces légionnaires à la Légion des Trahis. Amor et Imperium (1.5.2) gère le mariage et la romance (jusqu'à 20 épouses), une garde amazone pour les rois et empereurs, des évènements avec tes prisonniers et un menu de triches (F9 ou console aei.help), compatible avec les triches du jeu. Liens : Legio Invicta nexusmods.com/mountandblade2bannerlord/mods/15195, Legio Prodita /mods/15241, Amor et Imperium /mods/15208.",
+    lien: "https://www.nexusmods.com/mountandblade2bannerlord/mods/15208",
+    bouton: "Voir Amor et Imperium sur Nexus"
+  },
+  {
     date: "2026-11-29",
     categorie: "site",
     titre: "Imperium of Wars arrive sur itch.io, et on a un Ko-fi !",

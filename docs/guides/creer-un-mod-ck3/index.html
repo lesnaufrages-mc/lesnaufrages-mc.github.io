@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créer son premier mod Crusader Kings III : le guide débutant | Les Naufragés</title>
+<meta name="description" content="Guide pas à pas pour créer un mod Crusader Kings III : structure des dossiers, fichier descriptor.mod, textes en UTF-8 avec BOM, écraser ou ajouter du contenu, lire error.log et publier.">
+<link rel="canonical" href="https://lesnaufrages.net/guides/creer-un-mod-ck3/">
+<meta name="theme-color" content="#0f0f10">
+<link rel="icon" href="../../icon.png">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Créer son premier mod Crusader Kings III : le guide débutant">
+<meta property="og:description" content="Guide pas à pas pour créer un mod Crusader Kings III : structure des dossiers, fichier descriptor.mod, textes en UTF-8 avec BOM, écraser ou ajouter du contenu, lire error.log et publier.">
+<meta property="og:image" content="https://lesnaufrages.net/img/partage.jpg">
+<meta property="og:url" content="https://lesnaufrages.net/guides/creer-un-mod-ck3/">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../../cubes.css?v=1">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922547142050402" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Article", "headline": "Créer son premier mod Crusader Kings III", "description": "Guide pas à pas pour créer un mod Crusader Kings III : structure des dossiers, fichier descriptor.mod, textes en UTF-8 avec BOM, écraser ou ajouter du contenu, lire error.log et publier.", "url": "https://lesnaufrages.net/guides/creer-un-mod-ck3/", "inLanguage": "fr", "publisher": {"@type": "Organization", "name": "Les Naufragés", "url": "https://lesnaufrages.net/"}, "datePublished": "2026-12-10", "dateModified": "2026-12-10", "author": {"@type": "Organization", "name": "L'équipe des Naufragés"}, "image": "https://lesnaufrages.net/img/partage.jpg"}
+</script>
+<style>
+.page-head{padding:64px 0 20px}
+.guide{max-width:760px;margin:0 auto}
+.guide h2{font-size:24px;margin:34px 0 12px}
+.guide h3{font-size:19px;margin:24px 0 8px}
+.guide p,.guide li{color:var(--muted);line-height:1.65}
+.guide b{color:var(--txt)}
+.guide ul,.guide ol{padding-left:20px}
+.guide pre{background:var(--field);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+.guide code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
+.guide table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px}
+.guide th,.guide td{border-bottom:1px solid var(--field);padding:8px 6px;text-align:left;color:var(--muted)}
+.guide th{color:var(--txt)}
+.guide details{background:var(--field);border-radius:10px;padding:14px 16px;margin:10px 0}
+.guide summary{cursor:pointer;font-weight:700;color:var(--txt)}
+.guide details p{margin:10px 0 0}
+.maj{font-size:14px;color:var(--muted)}
+.fil{font-size:14px;color:var(--muted);margin-bottom:8px}
+.fil a{color:var(--muted)}
+</style>
+</head>
+<body>
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.png" alt="">LES NAUFRAGÉS</a>
+    <div class="links">
+      <a href="../../#creations">Nos jeux</a>
+      <a href="../../guides/" class="on">Guides</a>
+      <a href="../../actualites.html">Actualités</a>
+      <a class="btn btn-play" href="../../jouer/">Jouer</a>
+    </div>
+  </div>
+</nav>
+<header class="page-head">
+  <div class="wrap center">
+    <p class="fil"><a href="../../">Accueil</a> › <a href="../../guides/">Guides</a> › Créer un mod CK3</p>
+    <span class="eyebrow">Article · Modding</span>
+    <h1>Créer son premier mod Crusader Kings III</h1>
+    <p class="lead">Les bases pour fabriquer un mod CK3 qui marche du premier coup, tirées de notre expérience avec nos propres mods publiés sur Nexus Mods.</p>
+    
+  </div>
+</header>
+<section style="padding-top:8px">
+  <div class="wrap">
+    <article class="guide">
+<p class="maj">Écrit par l'équipe des Naufragés · publié le 10/12/2026</p>
+<p>Crusader Kings III est l'un des jeux de stratégie les plus faciles à modifier : presque tout est écrit dans des fichiers texte que l'on peut ouvrir avec n'importe quel éditeur. Pas besoin de savoir programmer pour commencer. Il faut surtout de la rigueur, parce qu'une seule accolade oubliée peut casser un fichier entier. Voici la méthode qu'on suit pour chacun de nos mods.</p>
+
+<h2>1. Les outils</h2>
+<ul>
+<li><b>Un éditeur de texte</b> qui sait gérer l'encodage : Visual Studio Code (gratuit) est le plus pratique. Il existe des extensions qui colorent le langage de script de Paradox.</li>
+<li><b>Le jeu lui-même</b>, dont les fichiers d'origine servent de modèle. Ils se trouvent dans le dossier d'installation Steam, sous <code>Crusader Kings III/game/</code>.</li>
+<li><b>Le lanceur Paradox</b>, qui sert à activer le mod dans une liste de lecture (« playset »).</li>
+</ul>
+
+<h2>2. Où mettre son mod</h2>
+<p>Les mods locaux vivent dans le dossier Documents de Windows :</p>
+<pre><code>Documents/Paradox Interactive/Crusader Kings III/mod/</code></pre>
+<p>Un mod, c'est <b>un dossier</b> (qui contient les fichiers modifiés) et <b>un fichier .mod</b> à côté de lui, qui dit au lanceur où se trouve ce dossier. Par exemple, pour un mod appelé « Mon premier mod » :</p>
+<pre><code>mod/
+├── mon_premier_mod.mod
+└── mon_premier_mod/
+    ├── descriptor.mod
+    ├── common/
+    ├── events/
+    └── localization/english/</code></pre>
+<p>Le plus simple est de créer le mod depuis le lanceur (onglet de création de mod) : il génère les deux fichiers pour toi. Si tu les écris à la main, le fichier <code>descriptor.mod</code> ressemble à ceci :</p>
+<pre><code>version="1.0.0"
+tags={ "Gameplay" }
+name="Mon premier mod"
+supported_version="1.*"</code></pre>
+<p>Le fichier <code>mon_premier_mod.mod</code> à l'extérieur contient les mêmes lignes, plus une ligne <code>path="mod/mon_premier_mod"</code>. <b>Garde toujours le descriptor.mod dans le dossier du mod</b> : c'est lui qui est envoyé quand on publie sur le Workshop.</p>
+
+<h2>3. Ajouter plutôt qu'écraser</h2>
+<p>Il y a deux façons de modifier le jeu :</p>
+<ul>
+<li><b>Écraser un fichier</b> : si ton mod contient un fichier avec exactement le même chemin et le même nom qu'un fichier du jeu, c'est ta version qui est utilisée à la place de l'originale. C'est simple, mais tu casses la compatibilité avec tous les autres mods qui touchent ce fichier, et chaque mise à jour du jeu peut rendre ta copie obsolète.</li>
+<li><b>Ajouter un nouveau fichier</b> à côté de ceux du jeu, avec un nom à toi. Le jeu lit tous les fichiers d'un dossier, donc tes nouveaux traits, événements ou décisions s'ajoutent à ceux du jeu sans rien remplacer.</li>
+</ul>
+<p>Notre règle : <b>un préfixe unique pour tout le mod</b>. Si ton mod s'appelle « Royal Concubines », choisis par exemple <code>rc_</code> : tous tes fichiers, tes clés de texte, tes noms d'événements et de variables commencent par ce préfixe. Deux mods ne se marcheront jamais dessus par accident.</p>
+<p>Quand on doit vraiment redéfinir un objet existant du jeu, on met la nouvelle définition dans un fichier dont le nom commence par <code>zz_</code> (par exemple <code>zz_rc_traits.txt</code>). Les fichiers d'un dossier sont lus par ordre alphabétique, et pour la plupart des types d'objets c'est la dernière définition lue qui compte : ton fichier passe donc après celui du jeu. Vérifie quand même dans la documentation du type d'objet, car il existe des exceptions.</p>
+
+<h2>4. L'encodage : le piège n°1</h2>
+<p>Les fichiers texte de CK3 doivent être enregistrés en <b>UTF-8 avec BOM</b> (une petite marque invisible au début du fichier). C'est surtout indispensable pour les fichiers de traduction (<code>.yml</code>) : sans le BOM, le jeu ignore le fichier et affiche les clés brutes à la place des textes, du genre <code>rc_trait_desc</code>. Dans VS Code, l'encodage se change en bas à droite de la fenêtre : « Enregistrer avec l'encodage » puis « UTF-8 with BOM ».</p>
+<p>Un fichier de traduction ressemble à ceci, et son nom doit finir par <code>_l_english.yml</code> (ou <code>_l_french.yml</code>) :</p>
+<pre><code>l_english:
+ rc_mon_trait:0 "Fin stratège"
+ rc_mon_trait_desc:0 "Ce personnage voit trois coups d'avance."</code></pre>
+<p>Attention à l'espace au début de chaque ligne et aux guillemets droits. Pour un mod en plusieurs langues, crée un dossier par langue dans <code>localization/</code>.</p>
+
+<h2>5. Un premier changement concret</h2>
+<p>Pour ton premier essai, commence petit : un nouveau trait, une décision ou un événement simple. Copie un objet du jeu qui ressemble à ce que tu veux, colle-le dans ton propre fichier, renomme-le avec ton préfixe, puis change une valeur à la fois. Lance le jeu, vérifie, recommence. C'est beaucoup plus rapide que d'écrire 300 lignes et de chercher ensuite laquelle est fausse.</p>
+
+<h2>6. Trouver les erreurs</h2>
+<p>Le jeu écrit tout ce qui ne va pas dans un fichier journal :</p>
+<pre><code>Documents/Paradox Interactive/Crusader Kings III/logs/error.log</code></pre>
+<p>Ouvre-le après chaque test et cherche le nom de tes fichiers ou ton préfixe. Les erreurs les plus fréquentes : une accolade <code>{</code> sans sa fermeture <code>}</code>, une clé mal orthographiée, un fichier de traduction sans BOM, ou un effet utilisé au mauvais endroit (un effet de personnage dans une portée de titre, par exemple). Lancer le jeu en mode débogage donne aussi accès à une console très utile pour tester un événement sans attendre qu'il arrive.</p>
+
+<h2>7. Tester la compatibilité</h2>
+<p>Avant de publier, teste ton mod <b>seul</b>, puis avec quelques gros mods populaires que tes joueurs utilisent souvent (les grandes conversions totales, notamment). Si ton mod n'écrase aucun fichier du jeu et que tout est préfixé, il y a peu de risques de conflit.</p>
+
+<h2>8. Publier</h2>
+<p>Deux grandes plateformes existent :</p>
+<ul>
+<li><b>Le Steam Workshop</b>, directement depuis le lanceur Paradox : le plus simple pour les joueurs Steam, qui s'abonnent en un clic.</li>
+<li><b>Nexus Mods</b> : on y envoie une archive .zip du dossier du mod et du fichier .mod, avec une page de présentation. Nexus propose aussi un programme de points de don pour les créateurs.</li>
+</ul>
+<p>Soigne la page : une image claire, une description courte de ce que fait le mod, la version du jeu compatible, la liste des mods compatibles ou non, et la procédure d'installation. Indique un numéro de version (1.0.0, 1.0.1…) et note les changements à chaque mise à jour : les joueurs adorent savoir ce qui a changé.</p>
+
+<h2>Questions fréquentes</h2>
+<details><summary>Un mod désactive-t-il les succès Steam ?</summary><p>Oui, la plupart des mods désactivent les succès, car ils changent la somme de contrôle du jeu. Certains mods purement visuels ne la changent pas.</p></details>
+<details><summary>Mon mod ne marche plus après une mise à jour du jeu, pourquoi ?</summary><p>Une mise à jour peut renommer des effets, des déclencheurs ou des fichiers. Relis <code>error.log</code> : il indique exactement ce qui n'est plus reconnu. Si ton mod écrase des fichiers du jeu, compare-les avec les nouvelles versions.</p></details>
+<details><summary>Peut-on commander un mod sur mesure ?</summary><p>Oui, on réalise des mods CK3 sur commande. Les détails sont sur la page <a href="../../boutique/">boutique</a>, et tu peux nous écrire via la page <a href="../../contact/">contact</a>.</p></details>
+    </article>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="../../"><img src="../../icon.png" alt="">LES NAUFRAGÉS</a>
+    <div class="flinks">
+      <a href="../../guides/">Guides</a>
+      <a href="../../jouer/">Mot Mystère</a>
+      <a href="../../esport/">CLUTCH</a>
+      <a href="../../strategie/">Imperium of Wars</a>
+      <a href="../../croisade/">Ferrum et Fides</a>
+      <a href="https://discord.gg/Xdkzj8bZnk" target="_blank" rel="noopener">Discord</a>
+      <a href="../../a-propos/">À propos</a>
+      <a href="../../contact/">Contact</a>
+      <a href="../../conditions.html">Conditions d'utilisation</a>
+      <a href="../../confidentialite.html">Confidentialité</a>
+      <a href="../../cookies.html">Cookies</a>
+    </div>
+    <span>© <span data-year>2026</span> Les Naufragés</span>
+  </div>
+</footer>
+<script src="../../site.js?v=2"></script>
+</body>
+</html>

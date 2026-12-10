@@ -17,6 +17,12 @@
 - [Guide Ferrum et Fides](https://lesnaufrages.net/guides/ferrum-et-fides/)
 - [Guide de Naufragés Studio](https://lesnaufrages.net/montage/guide/) : logiciel de montage vidéo gratuit.
 
+## Articles
+- [De Charlemagne à Napoléon : 1000 ans d'Europe](https://lesnaufrages.net/guides/histoire-europe-771-1800/)
+- [La première croisade, de Clermont à Jérusalem](https://lesnaufrages.net/guides/premiere-croisade/)
+- [Créer son premier mod Crusader Kings III](https://lesnaufrages.net/guides/creer-un-mod-ck3/)
+- [Le bon format vidéo pour chaque réseau](https://lesnaufrages.net/guides/formats-video-reseaux/)
+
 ## Communauté
 - [Serveur Minecraft](https://lesnaufrages.net/#serveur) : naufragesmc.mine.fun (Java et Bedrock, port Bedrock 30603).
 - [Forum](https://lesnaufrages.net/forum/)
@@ -26,4 +32,6 @@
 - [Presse et créateurs](https://lesnaufrages.net/presse/)
 
 ## Contact
+- [À propos](https://lesnaufrages.net/a-propos/)
+- [Page contact](https://lesnaufrages.net/contact/)
 - lesnaufragees@gmail.com

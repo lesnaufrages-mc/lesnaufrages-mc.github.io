@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; upgrade-insecure-requests">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Esport Wrapped 2026 : ton année esport en stories | CLUTCH</title>
+<link rel="canonical" href="https://lesnaufrages.net/esport/wrapped/">
+<meta name="description" content="Esport Wrapped 2026 : ton année esport racontée en stories à partir de tes tweets, de ton Twitch et de tes parties CLUTCH. Gratuit, sans compte, tout reste sur ton appareil.">
+<meta name="theme-color" content="#07070f">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<meta property="og:title" content="Esport Wrapped 2026">
+<meta property="og:description" content="Ton année esport en stories : ton jeu, ton équipe, ton joueur, ton type de fan. Gratuit et sans compte.">
+<meta property="og:image" content="https://lesnaufrages.net/esport/wrapped/carte.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../../fonts/orbitron-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="wrapped.css?v=1">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./"><img src="../logo.svg" alt=""><span><b>ESPORT WRAPPED</b><small>2026 · par CLUTCH</small></span></a>
+  <div class="icons">
+    <a class="cut" href="../" title="Jouer à CLUTCH" aria-label="Jouer à CLUTCH">🎮</a>
+    <a class="cut" href="../../" title="Les Naufragés : tous nos jeux" aria-label="Accueil du site">🏠</a>
+  </div>
+</div></header>
+
+<main id="form-zone">
+  <section class="hero">
+    <p class="tag">Gratuit · sans compte · rien n'est envoyé</p>
+    <h1>Ton année <span>esport</span><br>en stories</h1>
+    <p class="sub">Ton jeu, ton équipe, ton joueur, ton tweet qui a fait le plus de bruit, ton Twitch et ton type de fan. En 2 minutes.</p>
+  </section>
+
+  <section class="card cut">
+    <h2><i>1</i> Ton pseudo X</h2>
+    <input id="pseudo" class="cut" placeholder="@ton_pseudo" autocomplete="off" maxlength="16" spellcheck="false">
+    <h2><i>2</i> Demande à Grok</h2>
+    <p class="muted">Copie la question, colle-la dans Grok (l'IA de X, sur X ou sur grok.com), puis reviens ici avec sa réponse. Grok ne lit que tes posts publics. On ne te demande jamais ton mot de passe.</p>
+    <div class="row">
+      <button id="copier" class="btn cut">📋 Copier la question</button>
+      <a id="ouvrir-grok" class="btn ghost cut" href="https://x.com/i/grok" target="_blank" rel="noopener">Ouvrir Grok ↗</a>
+    </div>
+    <h2><i>3</i> Colle sa réponse</h2>
+    <textarea id="reponse" class="cut" rows="5" placeholder="Colle ici toute la réponse de Grok"></textarea>
+    <p id="erreur" class="err hide"></p>
+    <details>
+      <summary>Pas de Grok ? Remplis toi-même</summary>
+      <div class="grid">
+        <label>Ton jeu n°1<input id="m-jeu" maxlength="30" placeholder="Valorant"></label>
+        <label>Ton équipe de cœur<input id="m-equipe" maxlength="30" placeholder="Karmine Corp"></label>
+        <label>Ton joueur préféré<input id="m-joueur" maxlength="30" placeholder="ZywOo"></label>
+        <label>Ton plus gros moment esport 2026<input id="m-moment" maxlength="80" placeholder="La finale des Worlds"></label>
+        <label>Ton type de fan<select id="m-type"></select></label>
+      </div>
+    </details>
+  </section>
+
+  <section class="card cut">
+    <h2><i>4</i> Ton Twitch <small>(facultatif)</small></h2>
+    <div class="grid">
+      <label>Streamer que tu as le plus regardé<input id="t-streamer" maxlength="25" placeholder="pseudo Twitch"></label>
+      <label>Heures de stream esport (à peu près)<input id="t-heures" type="number" min="0" max="9999" placeholder="120"></label>
+    </div>
+    <p class="muted" id="clutch-info"></p>
+  </section>
+
+  <button id="go" class="btn big cut">▶ Voir mon Esport Wrapped</button>
+  <p class="foot">Projet indépendant de <a href="../../">Les Naufragés</a>, sans lien avec X, Grok ou Twitch. Ton Wrapped est fait sur ton appareil : on ne garde rien. · <a href="../../confidentialite.html#jeux">Confidentialité</a></p>
+</main>
+
+<div id="stories" class="stories hide" aria-live="polite">
+  <div class="bars" id="bars"></div>
+  <button class="close" id="fermer" aria-label="Fermer">✕</button>
+  <div class="slide" id="slide"></div>
+  <button class="nav prev" id="prec" aria-label="Story précédente"></button>
+  <button class="nav next" id="suiv" aria-label="Story suivante"></button>
+</div>
+
+<script src="wrapped.js?v=1"></script>
+</body>
+</html>

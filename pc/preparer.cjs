@@ -57,8 +57,11 @@ const ligne = (re, nom) => {
   return m[0];
 };
 
+// La page du jeu n'a plus de pub AdSense depuis la PR n°80 (écran de jeu sans texte) :
+// on la retire seulement si elle revient un jour.
+const pubAdsense = html.match(/<script[^>]*adsbygoogle[^>]*><\/script>\n/);
 remplacer('index.html', [
-  [ligne(/<script[^>]*adsbygoogle[^>]*><\/script>\n/, 'pub AdSense'), '', 'pub AdSense'],
+  ...(pubAdsense ? [[pubAdsense[0], '', 'pub AdSense']] : []),
   [ligne(/<link rel="manifest"[^>]*>\n/, 'manifest'), '', 'manifest'],
   [ligne(/<link rel="canonical"[^>]*>\n/, 'canonical'), '', 'adresse canonique du site'],
   [ligne(/<script src="\.\.\/supabase-config\.js"><\/script>\n/, 'supabase-config'), '', 'supabase-config'],

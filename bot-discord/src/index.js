@@ -29,6 +29,7 @@ import { commandeTraduction } from './traduction.js';
 import { donnerSeparateurs, surveillerSeparateurs } from './separateurs-membres.js';
 import { verifierTags, changementUtilisateur, verifierAnniversaires, rappelVote, promotions, palierBoost, actionsCommunaute } from './communaute.js';
 import { actionsTournoi, interactionTournoi } from './tournois.js';
+import { verifierMods } from './mods.js';
 import { preparerCroissance, verifierConcours, corrigerAnnoncesConcours, arriveeInvitation, departInvitation, messageBump, actionsCroissance } from './croissance.js';
 
 verifierConfig();
@@ -116,6 +117,11 @@ client.once(Events.ClientReady, async (c) => {
   // Actus du site : vérifiées toutes les 5 minutes.
   setInterval(() => verifierActus(c, config.salonActus, SALON_MC), 5 * 60_000);
   verifierActus(c, config.salonActus, SALON_MC);
+  // Mods de lord (Nexus Mods + Steam Workshop) : nouveaux mods et mises à jour annoncés toutes les 10 minutes.
+  const SALON_MODS = process.env.SALON_MODS_ID || '884015195482112040';
+  const ROLE_MODS = process.env.ROLE_NOTIF_ANNONCE_ID || '828255155005947914'; // Notif Annonce, jamais @everyone
+  setTimeout(() => verifierMods(c, SALON_MODS, ROLE_MODS), 45_000);
+  setInterval(() => verifierMods(c, SALON_MODS, ROLE_MODS), 10 * 60_000);
   // État du serveur Minecraft : vérifié chaque minute.
   setInterval(() => verifierMinecraft(c), 60_000);
   verifierMinecraft(c);

@@ -341,3 +341,29 @@ test('les vrais tableaux correspondent à des personnages et existent', async ()
   const dessin = Portrait.svg({ nom: 'Héritier inventé', ne: 1700, sexe: 'm' }, {});
   assert.ok(!dessin.includes('<image'));
 });
+
+test('solde : la demi-solde coûte moins mais fait déserter, et l\'ennemi qui paie mieux achète les soldats', () => {
+  const e0 = H.EPOQUES[0];
+  const etat = M.nouvellePartie(e0.id, e0.factions[0][0], 42);
+  M.assurerCour(etat);
+  const j = etat.joueur;
+  const plein = M.entretien(etat, j);
+  M.changerSolde(etat, 0);
+  assert.ok(M.entretien(etat, j) < plein, 'la demi-solde réduit l\'entretien');
+  assert.ok(M.cibleMoral(etat, j) < M.SEUIL_DESERTION, 'la demi-solde fait chuter le moral');
+  // Une province du joueur voisine d'un ennemi riche qui paie bien.
+  const i = etat.provinces.findIndex((p, k) => p.proprio === j && M.PROV[k].voisins.some((v) => etat.provinces[v].proprio >= 0 && etat.provinces[v].proprio !== j));
+  const v = M.PROV[i].voisins.find((x) => etat.provinces[x].proprio >= 0 && etat.provinces[x].proprio !== j);
+  const g = etat.provinces[v].proprio;
+  etat.diplo[g].rel = 'guerre';
+  etat.factions[g].solde = 2; etat.factions[g].or = 5000;
+  etat.provinces[v].armee = etat.provinces[v].armee.slice(0, 2);
+  etat.provinces.forEach((p) => { if (p.proprio === j) p.armee = []; });
+  etat.provinces[i].armee = [{ t: 'milice', hp: M.pvMax('milice'), bouge: false }];
+  etat.factions[j].moral = 0;
+  const avant = etat.provinces[v].armee.length;
+  M.tourMoral(etat, () => 0); // le hasard dit toujours oui
+  assert.equal(etat.provinces[i].armee.length, 0);
+  assert.equal(etat.provinces[v].armee.length, avant + 1, 'les soldats passent à l\'ennemi');
+  assert.ok(M.multMoral(etat, j) < M.multMoral(etat, g), 'un moral bas affaiblit en bataille');
+});

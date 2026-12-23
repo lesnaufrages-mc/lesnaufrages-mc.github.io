@@ -947,6 +947,7 @@
     var liste = etat.provinces.map(function (p, i) { return p.proprio === moi() ? i : -1; }).filter(function (i) { return i >= 0; })
       .sort(function (a, b) { return etat.provinces[a].ordre - etat.provinces[b].ordre; });
     var h = '<h2>🏛️ ' + J.nom + '</h2><div class="lignes"><span>Impôts par tour</span><b class="plus">+' + rev + '</b><span>📦 Commerce</span><b class="plus">+' + com + '</b><span>Entretien armées et flottes</span><b class="moins">−' + ent + '</b><span>🏛️ Salaires du conseil</span><b class="moins">−' + sal + '</b><span>Solde</span><b class="' + (soldeTour() >= 0 ? 'plus' : 'moins') + '">' + (soldeTour() >= 0 ? '+' : '') + soldeTour() + '</b><span>Trésor</span><b>' + J.or + ' or</b></div>' +
+      blocSolde() +
       '<table class="tabRoyaume"><thead><tr><th>Province</th><th>💰</th><th>Ordre</th><th>Impôts</th><th>⚔️</th></tr></thead><tbody>';
     liste.forEach(function (i) {
       var p = etat.provinces[i];
@@ -955,6 +956,20 @@
     h += '</tbody></table><p class="petitTxt">Touche une province pour la voir sur la carte.</p><button class="btn" data-fermer>Fermer</button>';
     feuille(h);
     document.querySelectorAll('tr[data-prov]').forEach(function (b) { b.onclick = function () { fermer(); allerA(+b.getAttribute('data-prov')); }; });
+
+    document.querySelectorAll('[data-solde]').forEach(function (b) {
+      b.onclick = function () { M.changerSolde(etat, +b.getAttribute('data-solde')); sauver(); royaume(); dessiner(); };
+    });
+  }
+  // Solde des soldats : moins d'or dépensé, mais moral en baisse (désertions, soldats achetés par l'ennemi).
+  function blocSolde() {
+    var m = Math.round(M.moral(etat, moi())), c = M.cibleMoral(etat, moi()), n = M.niveauSolde(etat, moi());
+    return '<h4>⚔️ Solde des soldats</h4><div class="impots">' + M.SOLDES.map(function (S, k) {
+      return '<button data-solde="' + k + '"' + (n === k ? ' class="on"' : '') + '>' + S.ico + ' ' + S.nom + ' (' + Math.round(S.mult * 100) + ' %)</button>';
+    }).join('') + '</div>' +
+      '<div class="lignes"><span>Moral de l\'armée</span><b style="color:' + couleurOrdre(m) + '">' + m + ' / 100 → ' + c + '</b>' +
+      M.detailMoral(etat, moi()).map(function (x) { return '<span>' + x[0] + '</span><b class="' + (x[1] >= 0 ? 'plus' : 'moins') + '">' + (x[1] >= 0 ? '+' : '') + x[1] + '</b>'; }).join('') + '</div>' +
+      '<p class="petitTxt">Moral bas : tes soldats se battent moins bien. Sous ' + M.SEUIL_DESERTION + ', ils désertent, et un ennemi voisin qui paie mieux peut les acheter. Paie mieux que tes ennemis pour débaucher leurs soldats mal payés.</p>';
   }
 
   // ---------- Quêtes : restaurer un empire historique ----------
@@ -1344,6 +1359,7 @@
     ['C\'est quoi un mariage matrilinéaire ?', 'Quand une princesse (ou ta reine) se marie, les enfants sont normalement de la maison de leur père. En mariage matrilinéaire, le mari rejoint ta cour et les enfants restent de ta dynastie : pratique pour garder ton trône dans la famille quand tu n\'as que des filles.'],
     ['Y a-t-il des batailles navales ?', 'Oui ! Construis un port et des navires, puis débarque sur les côtes ennemies : il faut d\'abord vaincre leur flotte dans une bataille navale. Les flottes gardent aussi tes côtes.'],
     ['Comment gagner plus d\'or ?', 'Impôts, marchés, et surtout le 📦 commerce : signe des accords avec les royaumes qui produisent ce qui te manque. Nomme aussi un bon 💰 intendant au conseil.'],
+    ['Pourquoi mes soldats changent de camp ?', 'Dans 🏛️ Royaume, règle la solde : demi-solde (moins cher, moral en chute), normale ou généreuse. Sous 35 de moral, des unités désertent, et un ennemi voisin qui paie mieux peut les acheter. Une solde généreuse te permet de débaucher les soldats ennemis mal payés.'],
     ['À quoi sert le conseil ?', 'Dans 👑 Ma cour, onglet Conseil : 5 conseillers donnent des bonus (impôts, entretien, ordre, diplomatie, espionnage). Garde tes courtisans loyaux, sinon ils complotent !'],
     ['C\'est quoi les quêtes ?', 'Selon ton royaume, tu peux restaurer un empire historique (Empire romain, Charlemagne, Califat, Rus, Reconquista…). Touche 📜 Quêtes pour voir les provinces à conquérir et la récompense.'],
     ['Ma partie est-elle sauvegardée ?', 'Oui, automatiquement sur ton appareil, à chaque action. Reviens quand tu veux avec « Continuer la campagne ».'],

@@ -286,10 +286,91 @@
     return Math.round((p.base + BONUS_MARCHE[p.bat.marche] + BONUS_FERME[p.bat.ferme]) * IMPOTS[niveauImpots(p)].mult);
   }
   function entretienUnite(t) { return Math.ceil(UNITES[t].cout / 25); }
+  // ---------- Solde des soldats et moral de l'armée ----------
+  // Payer moins économise de l'or mais fait baisser le moral. Une armée démoralisée se bat moins bien,
+  // déserte, et l'ennemi qui paie mieux peut acheter tes soldats.
+  var SOLDES = [
+    { nom: 'Demi-solde', ico: '🪙', mult: 0.5, moral: -40 },
+    { nom: 'Solde normale', ico: '💰', mult: 1, moral: 0 },
+    { nom: 'Solde généreuse', ico: '💎', mult: 1.5, moral: 20 }
+  ];
+  var SEUIL_DESERTION = 35;
+  function niveauSolde(etat, f) { var F = etat.factions[f]; return F && F.solde != null ? F.solde : 1; }
+  function moral(etat, f) { var F = etat.factions[f]; return F && F.moral != null ? F.moral : 70; }
+  function detailMoral(etat, f) {
+    var F = etat.factions[f], S = SOLDES[niveauSolde(etat, f)], d = [['Base', 70]];
+    if (S.moral) d.push([S.ico + ' ' + S.nom, S.moral]);
+    if (F.caissesVides != null && F.caissesVides >= etat.tour) d.push(['💸 Caisses vides', -25]);
+    if (F.victoire != null && etat.tour - F.victoire <= 2) d.push(['🏆 Victoire récente', 10]);
+    return d;
+  }
+  function cibleMoral(etat, f) {
+    return Math.max(0, Math.min(100, detailMoral(etat, f).reduce(function (s, x) { return s + x[1]; }, 0)));
+  }
+  // Effet du moral en bataille : ×0,85 (moral 0) à ×1,15 (moral 100).
+  function multMoral(etat, f) { return f < 0 ? 1 : 0.85 + 0.3 * moral(etat, f) / 100; }
+  function changerSolde(etat, n) {
+    etat.factions[etat.joueur].solde = Math.max(0, Math.min(2, n));
+    return null;
+  }
+  function hostiles(etat, f, g) {
+    if (f === g || f < 0 || g < 0) return false;
+    if (f === etat.joueur) return relation(etat, g) === 'guerre';
+    if (g === etat.joueur) return relation(etat, f) === 'guerre';
+    return true;
+  }
+  // Moral, désertions et soldats achetés par l'ennemi, une fois par tour.
+  function tourMoral(etat, alea) {
+    etat.factions.forEach(function (F, f) {
+      if (F.moral == null) F.moral = 70;
+      var c = cibleMoral(etat, f);
+      F.moral += Math.max(-15, Math.min(15, c - F.moral));
+    });
+    etat.provinces.forEach(function (p, i) {
+      var f = p.proprio;
+      if (f < 0 || !p.armee.length) return;
+      var m = moral(etat, f);
+      if (m >= SEUIL_DESERTION || alea() > (SEUIL_DESERTION - m) / 100) return;
+      var k = p.armee.length - 1, u = p.armee[k], U = UNITES[u.t], prix = Math.ceil(U.cout / 2);
+      // Un voisin ennemi qui paie mieux et a de quoi les payer : les soldats changent de camp.
+      var acheteur = PROV[i].voisins.filter(function (v) {
+        var q = etat.provinces[v], g = q.proprio;
+        return hostiles(etat, f, g) && SOLDES[niveauSolde(etat, g)].mult > SOLDES[niveauSolde(etat, f)].mult &&
+          etat.factions[g].or >= prix && q.armee.length < MAX_UNITES;
+      }).sort(function (a, b) { return etat.factions[etat.provinces[b].proprio].or - etat.factions[etat.provinces[a].proprio].or; })[0];
+      p.armee.splice(k, 1);
+      var msg;
+      if (acheteur != null) {
+        var g = etat.provinces[acheteur].proprio;
+        etat.factions[g].or -= prix;
+        u.bouge = true;
+        etat.provinces[acheteur].armee.push(u);
+        msg = '🔄 ' + U.ico + ' ' + U.nom + ' de ' + nomF(etat, f) + ' (' + PROV[i].nom + ') passent chez ' + nomF(etat, g) + ', qui paie mieux !';
+        if (g === etat.joueur) etat.nouvelles.push('🔄 ' + U.ico + ' ' + U.nom + ' ennemis mal payés rejoignent ton armée à ' + PROV[acheteur].nom + ' (−' + prix + ' or).');
+      } else {
+        msg = '🏃 Moral au plus bas : ' + U.nom.toLowerCase() + ' de ' + nomF(etat, f) + ' désertent à ' + PROV[i].nom + '.';
+      }
+      log(etat, msg);
+      if (f === etat.joueur) etat.nouvelles.push(acheteur != null ? '🔄 Tes ' + U.nom.toLowerCase() + ' mal payés à ' + PROV[i].nom + ' passent à l\'ennemi !' : msg);
+    });
+  }
+  // L'IA choisit sa solde selon son trésor.
+  function soldeIA(etat, f) {
+    var F = etat.factions[f], base = entretienBrut(etat, f);
+    F.solde = F.or < base * 3 ? 0 : F.or > base * 8 + 400 ? 2 : 1;
+  }
+  function entretienBrut(etat, f) {
+    return etat.provinces.reduce(function (s, p) {
+      return s + (p.proprio === f ? p.armee.reduce(function (t, u) { return t + entretienUnite(u.t); }, 0) : 0);
+    }, 0);
+  }
   function entretien(etat, f) {
     var e = etat.provinces.reduce(function (s, p) {
       return s + (p.proprio === f ? p.armee.reduce(function (t, u) { return t + entretienUnite(u.t); }, 0) + (p.flotte || []).reduce(function (t, n) { return t + entretienNavire(n.t); }, 0) : 0);
     }, 0);
+    // La solde ne touche que les soldats (pas les navires).
+    var soldats = entretienBrut(etat, f), mult = SOLDES[niveauSolde(etat, f)].mult;
+    e = e - soldats + soldats * mult;
     return Math.round(e * Math.max(0.3, 1 - (f === etat.joueur ? 0.03 * bonusConseil(etat, 'marechal') : 0) + ext('entretien', etat, f)));
   }
   function estCapitale(etat, i) { var f = etat.provinces[i].proprio; return f >= 0 && etat.factions[f].capitale === i; }
@@ -362,6 +443,7 @@
       if (f === etat.joueur) { etat.nouvelles.push(msg); etat.rapport.revoltes.push(i); }
     });
     etat.factions.forEach(function (F, f) {
+      if (f !== etat.joueur) soldeIA(etat, f);
       var cout = entretien(etat, f);
       F.or -= cout;
       if (f === etat.joueur) {
@@ -371,6 +453,7 @@
       }
       // Plus d'or : des soldats désertent.
       var garde = 0;
+      if (F.or < 0) F.caissesVides = etat.tour + 1;
       while (F.or < 0 && garde++ < 20) {
         var pire = null;
         etat.provinces.forEach(function (p, i) {
@@ -1026,7 +1109,7 @@
     opts = opts || {};
     var def = opts.defenseur == null ? 1 : opts.defenseur;
     var b = { esc: [], temps: 0, fin: null, alea: hasard(graine || 7), tenir: [false, false],
-      campAtt: 1 - def, mur: null };
+      campAtt: 1 - def, mur: null, moral: opts.moral || [1, 1] };
     if (opts.murs > 0) {
       var y = def === 1 ? 175 : CHAMP.h - 175, segs = [];
       for (var i = 0; i < 5; i++) {
@@ -1162,7 +1245,7 @@
       if (U.portee && d > CONTACT) {
         if (d <= U.portee) {
           var dd = U.perce ? Math.max(2, defC * 0.5) : defC;
-          var deg = hommesE * U.tir * 0.22 / dd * (abrite(b, cible) ? 0.5 : 1) * (0.8 + b.alea() * 0.4);
+          var deg = (b.moral ? b.moral[e.camp] : 1) * hommesE * U.tir * 0.22 / dd * (abrite(b, cible) ? 0.5 : 1) * (0.8 + b.alea() * 0.4);
           cible.hp -= deg * dt;
         } else if (!tenir) marcherVers(b, e, cible.x, cible.y, U.vit, dt);
       } else if (d > CONTACT) {
@@ -1176,7 +1259,7 @@
       } else {
         e.contact += dt;
         var mult = (U.bonus[V.cat] || 1) * (U.charge && e.contact < 2.5 && !abrite(b, cible) ? U.charge : 1);
-        cible.hp -= hommesE * U.atq * mult * 0.35 / defC * (0.8 + b.alea() * 0.4) * dt;
+        cible.hp -= (b.moral ? b.moral[e.camp] : 1) * hommesE * U.atq * mult * 0.35 / defC * (0.8 + b.alea() * 0.4) * dt;
       }
     });
     // Moral : fuite quand il reste peu d'hommes (on tient mieux derrière des murs).
@@ -1235,8 +1318,9 @@
   function batailleAttaque(etat, att, graine, campBas) {
     var c = etat.provinces[att.vers];
     var attEnBas = campBas == null ? true : campBas === att.camp;
-    return attEnBas ? creerBataille(att.unites, c.armee, graine, { defenseur: 1, murs: c.bat.murs })
-                    : creerBataille(c.armee, att.unites, graine, { defenseur: 0, murs: c.bat.murs });
+    var mA = multMoral(etat, att.camp), mD = multMoral(etat, c.proprio);
+    return attEnBas ? creerBataille(att.unites, c.armee, graine, { defenseur: 1, murs: c.bat.murs, moral: [mA, mD] })
+                    : creerBataille(c.armee, att.unites, graine, { defenseur: 0, murs: c.bat.murs, moral: [mD, mA] });
   }
 
   function appliquerBataille(etat, att, b) {
@@ -1248,6 +1332,7 @@
     if (gagne) {
       c.proprio = att.camp;
       c.armee = survA.slice(0, MAX_UNITES);
+      if (att.camp >= 0) etat.factions[att.camp].victoire = etat.tour;
       if (b && b.mur && b.mur.segs.some(function (s) { return s.hp <= 0; })) c.bat.murs = Math.max(0, c.bat.murs - 1);
       if (att.camp === etat.joueur && ancien >= 0) changerAttitude(etat, ancien, -25);
       if (att.camp === etat.joueur) etat.factions[att.camp].prestige = (etat.factions[att.camp].prestige || 0) + 1;
@@ -1709,6 +1794,7 @@
     tourCourtisans(etat, aleaT);
     tourCommerce(etat);
     tourGestion(etat, aleaT);
+    tourMoral(etat, aleaT);
     tourDiplo(etat);
     var defenses = tourIA(etat);
     etat.provinces.forEach(function (p) { p.armee.forEach(function (u) { u.bouge = false; }); (p.flotte || []).forEach(function (n) { n.bouge = false; }); });
@@ -1729,7 +1815,8 @@
     etape: etape, resoudreAuto: resoudreAuto, vivant: vivant, abrite: abrite,
     appliquerBataille: appliquerBataille,
     IMPOTS: IMPOTS, entretien: entretien, entretienUnite: entretienUnite, detailOrdre: detailOrdre, cibleOrdre: cibleOrdre,
-    changerImpots: changerImpots, estCapitale: estCapitale, assurerCour: assurerCour, heritier: heritier, age: age,
+    changerImpots: changerImpots, SOLDES: SOLDES, niveauSolde: niveauSolde, moral: moral, detailMoral: detailMoral,
+    cibleMoral: cibleMoral, changerSolde: changerSolde, multMoral: multMoral, tourMoral: tourMoral, SEUIL_DESERTION: SEUIL_DESERTION, estCapitale: estCapitale, assurerCour: assurerCour, heritier: heritier, age: age,
     QUETES: QUETES, quetes: quetes, tourQuetes: tourQuetes,
     MERS: MERS, COTES: COTES, PORTEE: PORTEE, estCotiere: estCotiere, NAVIRES: NAVIRES, TYPES_NAV: TYPES_NAV, MAX_NAVIRES: MAX_NAVIRES,
     blocageNavire: blocageNavire, construireNavire: construireNavire, forceFlotte: forceFlotte, capacite: capacite, entretienNavire: entretienNavire,

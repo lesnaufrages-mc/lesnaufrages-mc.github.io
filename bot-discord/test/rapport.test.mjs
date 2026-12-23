@@ -38,3 +38,14 @@ test('maintenance : heure et fenêtre', () => {
   assert.ok(!maintenanceActive(m, now - 3600_000));
   for (const t of ['annonce', 'rappel', 'debut', 'fin', 'annulation']) assert.ok(embedMaintenance(m, t).data.title);
 });
+
+test('sondageDiscord : format natif Discord, limites et emojis', async () => {
+  const { sondageDiscord } = await import('../src/rapport.js');
+  const p = sondageDiscord({ question: 'Prochains ajouts ?', reponses: ['Planeur', { texte: 'Effets de combat', emoji: '⚔️' }], heures: 2000 });
+  assert.equal(p.question.text, 'Prochains ajouts ?');
+  assert.equal(p.answers.length, 2);
+  assert.deepEqual(p.answers[1], { text: 'Effets de combat', emoji: '⚔️' });
+  assert.equal(p.duration, 768);
+  assert.equal(p.allowMultiselect, true);
+  assert.throws(() => sondageDiscord({ question: 'x', reponses: ['seul'] }));
+});

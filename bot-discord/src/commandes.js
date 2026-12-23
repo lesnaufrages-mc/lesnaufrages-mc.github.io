@@ -158,6 +158,13 @@ export const commandes = [
     .addSubcommand((s) => s.setName('annuler').setDescription('Staff : annuler un tournoi')
       .addStringOption((o) => o.setName('id').setDescription('Numéro du tournoi (le dernier par défaut)'))),
   new SlashCommandBuilder().setName('rappel-bump').setDescription('Être prévenu (ou plus) quand on peut bump le serveur sur DISBOARD'),
+  new SlashCommandBuilder().setName('sondage').setDescription('Staff : poster un sondage Discord')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption((o) => o.setName('question').setDescription('La question').setRequired(true).setMaxLength(300))
+    .addStringOption((o) => o.setName('reponses').setDescription('Réponses séparées par ; (10 max), ex. ✈️ Planeur ; ⚔️ Effets de combat').setRequired(true).setMaxLength(600))
+    .addIntegerOption((o) => o.setName('heures').setDescription('Durée en heures (72 par défaut)').setMinValue(1).setMaxValue(768))
+    .addBooleanOption((o) => o.setName('plusieurs').setDescription('Plusieurs choix possibles (oui par défaut)'))
+    .addChannelOption((o) => o.setName('salon').setDescription('Salon (celui-ci par défaut)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)),
   definitionTraduction(SlashCommandBuilder),
   definitionAvertissements(SlashCommandBuilder),
 ].map((c) => c.toJSON());

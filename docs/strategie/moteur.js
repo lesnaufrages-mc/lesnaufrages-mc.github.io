@@ -357,7 +357,7 @@
   // L'IA choisit sa solde selon son trésor.
   function soldeIA(etat, f) {
     var F = etat.factions[f], base = entretienBrut(etat, f);
-    F.solde = F.or < base * 3 ? 0 : F.or > base * 8 + 400 ? 2 : 1;
+    F.solde = F.or < base * 2 ? 0 : F.or > base * 8 + 400 ? 2 : 1;
   }
   function entretienBrut(etat, f) {
     return etat.provinces.reduce(function (s, p) {

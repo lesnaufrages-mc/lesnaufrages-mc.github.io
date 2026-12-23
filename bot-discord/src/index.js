@@ -10,7 +10,7 @@ import { actionsStaff, interactionStaff } from './staff.js';
 import { verifierActus, commandeActus } from './actus.js';
 import { verifierMinecraft, commandeServeur } from './minecraft.js';
 import { commandeMaintenance, SALON_MC } from './annonces-mc.js';
-import { verifierRapport, commandeChangelog, commandeRapport } from './rapport.js';
+import { verifierRapport, commandeChangelog, commandeRapport, commandeSondage } from './rapport.js';
 import { actionsRoles, interactionRoles, arriveeRoles, xpMessage, xpVocal, rattraperPaliers } from './roles.js';
 import { creerRolesMinecraft, commandeRolesMinecraft } from './grades-mc.js';
 import { creerSalonsMinecraft } from './salons-mc.js';
@@ -186,7 +186,7 @@ client.on(Events.InteractionCreate, async (i) => {
     if (await interactionAbsences(i)) return;
     if (await interactionTournoi(i)) return;
     if (!i.isChatInputCommand()) return;
-    const action = actions[i.commandName] ?? actionsStaff[i.commandName] ?? actionsRoles[i.commandName] ?? actionsAbsences[i.commandName] ?? actionsCroissance[i.commandName] ?? actionsCommunaute[i.commandName] ?? actionsTournoi[i.commandName] ?? ({ 'ranger-roles': async (x) => { await x.deferReply({ flags: MessageFlags.Ephemeral }); const r = await rangerToutesLesCategories(x.guild); await x.editReply(`🗂️ Rangement : ${r.bouges ?? 0} rôle(s) déplacé(s)${r.erreurs?.length ? `, erreurs : ${r.erreurs.join(' | ').slice(0, 1500)}` : ''}${r.message ? ` (${r.message})` : ''}`); } })[i.commandName] ?? ({ actus: commandeActus, serveur: commandeServeur, changelog: commandeChangelog, rapport: commandeRapport, maintenance: commandeMaintenance, 'roles-minecraft': commandeRolesMinecraft, vote: commandeVote, guard: commandeGuard, avertissements: commandeAvertissements, traduction: commandeTraduction })[i.commandName];
+    const action = actions[i.commandName] ?? actionsStaff[i.commandName] ?? actionsRoles[i.commandName] ?? actionsAbsences[i.commandName] ?? actionsCroissance[i.commandName] ?? actionsCommunaute[i.commandName] ?? actionsTournoi[i.commandName] ?? ({ 'ranger-roles': async (x) => { await x.deferReply({ flags: MessageFlags.Ephemeral }); const r = await rangerToutesLesCategories(x.guild); await x.editReply(`🗂️ Rangement : ${r.bouges ?? 0} rôle(s) déplacé(s)${r.erreurs?.length ? `, erreurs : ${r.erreurs.join(' | ').slice(0, 1500)}` : ''}${r.message ? ` (${r.message})` : ''}`); } })[i.commandName] ?? ({ actus: commandeActus, serveur: commandeServeur, changelog: commandeChangelog, rapport: commandeRapport, maintenance: commandeMaintenance, 'roles-minecraft': commandeRolesMinecraft, vote: commandeVote, sondage: commandeSondage, guard: commandeGuard, avertissements: commandeAvertissements, traduction: commandeTraduction })[i.commandName];
     if (action) await action(i);
   } catch (e) {
     console.error(e);

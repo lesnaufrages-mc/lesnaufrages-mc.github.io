@@ -262,7 +262,8 @@ async function posterMisesAJour(client) {
 }
 
 // --- Messages avec fichiers déposés dans data/a-poster.json (à distance, sans toucher au code) ---
-// Format : [{ salon: "<id>", titre?, texte?, couleur?, contenu?, fichiers?: [{ nom: "Guide.pdf", base64: "data/fichier.b64" }] }]
+// Format : [{ salon: "<id>", titre?, texte?, couleur?, contenu?, fichiers?: [{ nom: "Guide.pdf", base64: "data/fichier.b64" }],
+//            sondage?: { question, reponses: [{ texte, emoji? }], heures?: 72, multiple?: true } }]
 // Le bot poste chaque message dans son salon, joint les fichiers (décodés depuis le base64), puis vide le fichier
 // et supprime les .b64 envoyés.
 const F_A_POSTER = path.join(DOSSIER, 'a-poster.json');
@@ -300,6 +301,35 @@ async function lireSalons(client) {
   }
 }
 
+// Sondage natif Discord : 10 réponses max, 55 caractères par réponse, 1 h à 32 jours.
+export function sondageDiscord(d) {
+  const reponses = (d.reponses ?? []).slice(0, 10).map((r) => {
+    const x = typeof r === 'string' ? { texte: r } : r;
+    return { text: String(x.texte).slice(0, 55), ...(x.emoji ? { emoji: x.emoji } : {}) };
+  }).filter((r) => r.text);
+  if (reponses.length < 2) throw new Error('un sondage demande au moins 2 réponses');
+  return {
+    question: { text: String(d.question ?? 'Sondage').slice(0, 300) },
+    answers: reponses,
+    duration: Math.max(1, Math.min(768, Math.round(Number(d.heures) || 72))),
+    allowMultiselect: d.multiple !== false,
+  };
+}
+
+// /sondage (staff) : question + réponses séparées par « ; ».
+export async function commandeSondage(i) {
+  const reponses = i.options.getString('reponses').split(';').map((x) => x.trim()).filter(Boolean)
+    .map((x) => { const m = x.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.+)$/u); return m ? { emoji: m[1], texte: m[2] } : { texte: x }; });
+  try {
+    const poll = sondageDiscord({ question: i.options.getString('question'), reponses, heures: i.options.getInteger('heures') ?? 72, multiple: i.options.getBoolean('plusieurs') ?? true });
+    const salon = i.options.getChannel('salon') ?? i.channel;
+    await salon.send({ poll });
+    await i.reply({ content: `🗳️ Sondage posté dans ${salon}.`, flags: MessageFlags.Ephemeral });
+  } catch (e) {
+    await i.reply({ content: `❌ ${e.message}`, flags: MessageFlags.Ephemeral });
+  }
+}
+
 async function posterFichiers(client) {
   const liste = lireJson(F_A_POSTER, null);
   if (!Array.isArray(liste) || !liste.length) return;
@@ -319,7 +349,10 @@ async function posterFichiers(client) {
       // bouton: "reglement" ajoute le bouton « J'accepte le règlement » (géré par roles.js : donne Membre).
       const components = m.bouton === 'reglement' ? [new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId('reglement:ok').setLabel('J\'accepte le règlement').setEmoji('✅').setStyle(ButtonStyle.Success))] : [];
-      await salon.send({ content: m.contenu ? String(m.contenu).slice(0, 2000) : undefined, embeds, files, components });
+      if (embeds.length || files.length || m.contenu || components.length)
+        await salon.send({ content: m.contenu ? String(m.contenu).slice(0, 2000) : undefined, embeds, files, components });
+      // sondage: { question, reponses: [{ texte, emoji? }], heures?, multiple? } → vrai sondage Discord.
+      if (m.sondage) await salon.send({ poll: sondageDiscord(m.sondage) });
       for (const f of m.fichiers ?? []) { try { fs.unlinkSync(path.resolve(String(f.base64))); } catch {} }
       console.log(`📎 Message avec fichiers posté dans #${salon.name ?? m.salon}`);
     } catch (e) {

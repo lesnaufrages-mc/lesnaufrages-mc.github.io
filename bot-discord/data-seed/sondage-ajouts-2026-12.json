@@ -1,0 +1,23 @@
+[
+  {
+    "salon": "<ID du salon annonces, voir data/ids.json>",
+    "titre": "🗳️ Vous choisissez les prochains ajouts du serveur !",
+    "texte": "Le serveur Minecraft, c'est vous qui le faites vivre, alors c'est vous qui décidez.\n\nVotez ci-dessous pour **les ajouts que vous voulez en premier** (plusieurs choix possibles). Les 3 qui ont le plus de voix seront codés et ajoutés au serveur.\n\n💡 Une autre idée ? Écrivez-la dans 🐞・bugs-et-suggestions-mc.",
+    "couleur": 3066993,
+    "sondage": {
+      "question": "Quels ajouts voulez-vous en premier sur le serveur ?",
+      "heures": 72,
+      "multiple": true,
+      "reponses": [
+        { "texte": "Effets de combat (particules, sons, dégâts)", "emoji": "⚔️" },
+        { "texte": "Planeur pour sauter des falaises et des tours", "emoji": "🪂" },
+        { "texte": "Boss de faction à vaincre ensemble", "emoji": "🐉" },
+        { "texte": "Guerres de factions programmées", "emoji": "🏴" },
+        { "texte": "Élection du roi chaque mois", "emoji": "👑" },
+        { "texte": "Nouvelles quêtes et PNJ", "emoji": "📜" },
+        { "texte": "Événements du soir (chasse, course…)", "emoji": "🎉" },
+        { "texte": "Nouveaux métiers", "emoji": "⛏️" }
+      ]
+    }
+  }
+]

@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /admin/
+Disallow: /cdn-cgi/
 Allow: /
 
 Sitemap: https://lesnaufrages.net/sitemap.xml

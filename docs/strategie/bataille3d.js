@@ -15,6 +15,21 @@
 
   // Petit bruit pseudo-aléatoire stable.
   function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  // Modèles faits dans Blender (../croisade/modeles-blender.js) : triangles à plat + couleur par triangle
+  var GEO_BL = {};
+  function geoBlender(id) {
+    var BL = root.FF_BLENDER; if (!BL || !BL[id]) return null;
+    if (GEO_BL[id]) return GEO_BL[id];
+    var d = BL[id], b = atob(d.p), u = new Uint8Array(b.length), i;
+    for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    var q = new Int16Array(u.buffer), cs = atob(d.c), pos = new Float32Array(q.length), col = new Float32Array(q.length);
+    for (i = 0; i < q.length; i++) pos[i] = q[i] * d.e;
+    for (var t = 0; t < d.t; t++) for (var k = 0; k < 3; k++) for (var c = 0; c < 3; c++) col[t * 9 + k * 3 + c] = cs.charCodeAt(t * 3 + c) / 255;
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    return (GEO_BL[id] = g);
+  }
 
   function texture(l, h, dessin, rep) {
     var c = document.createElement('canvas'); c.width = l; c.height = h;
@@ -82,11 +97,22 @@
     chemin.rotation.x = -Math.PI / 2; chemin.position.y = 0.02; chemin.receiveShadow = true;
     scene.add(chemin);
 
-    // Arbres et rochers autour du champ.
+    // Arbres et rochers autour du champ (modèles Blender si disponibles, sinon cônes).
+    var MAT_BL = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+    function relief(x, z) { var hh = Math.max(0, Math.abs(x) - 230) + Math.max(0, Math.abs(z) - 330); return hh > 0 ? Math.min(1, hh / 160) * 14 : 0; }
+    // Place n copies d'un modèle Blender (une seule géométrie instanciée)
+    function semer(id, liste, ombre) {
+      var g0 = geoBlender(id); if (!g0 || !liste.length) return null;
+      var im = new T.InstancedMesh(g0, MAT_BL, liste.length), mm = new T.Matrix4(), qq = new T.Quaternion(), vv = new T.Vector3(), ss = new T.Vector3(), ee = new T.Euler();
+      liste.forEach(function (o, j) { ss.set(o.s, o.sy || o.s, o.s); qq.setFromEuler(ee.set(0, o.r || 0, 0)); mm.compose(vv.set(o.x, o.y || 0, o.z), qq, ss); im.setMatrixAt(j, mm); });
+      im.castShadow = ombre !== false; im.receiveShadow = true; scene.add(im); return im;
+    }
+    var avecBlender = !!geoBlender('chene_1');
+    var m4 = new T.Matrix4(), q = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3(1, 1, 1), e3 = new T.Euler();
+    if (!avecBlender) {
     var nbArbres = 170;
     var feuilles = new T.InstancedMesh(new T.ConeGeometry(7, 20, 7), new T.MeshLambertMaterial({ color: 0x2f5a27 }), nbArbres);
     var troncs = new T.InstancedMesh(new T.CylinderGeometry(1.2, 1.5, 7, 6), new T.MeshLambertMaterial({ color: 0x5b3a1e }), nbArbres);
-    var m4 = new T.Matrix4(), q = new T.Quaternion(), v3 = new T.Vector3(), s3 = new T.Vector3(1, 1, 1), e3 = new T.Euler();
     for (i = 0; i < nbArbres; i++) {
       var ang = hash(i * 13) * Math.PI * 2, r = 250 + hash(i * 17) * 380;
       var ax = Math.cos(ang) * r * 1.0, az = Math.sin(ang) * r * 1.25;
@@ -100,6 +126,27 @@
     }
     feuilles.castShadow = true; troncs.castShadow = true;
     scene.add(feuilles); scene.add(troncs);
+    } else {
+      var lots = { chene_1: [], chene_2: [], chene_3: [], sapin_1: [], sapin_2: [], rocher_1: [], rocher_2: [], buisson_1: [], maison_1: [], maison_2: [], moulin: [] };
+      var noms = ['chene_1', 'chene_2', 'chene_3', 'sapin_1', 'sapin_2'];
+      for (i = 0; i < 220; i++) {
+        var an = hash(i * 13) * Math.PI * 2, rr = 250 + hash(i * 17) * 380;
+        var bx = Math.cos(an) * rr, bz = Math.sin(an) * rr * 1.25;
+        if (Math.abs(bx) < 215 && Math.abs(bz) < 320) { bx = bx < 0 ? -230 - hash(i) * 60 : 230 + hash(i) * 60; }
+        lots[noms[Math.floor(hash(i * 29) * 5)]].push({ x: bx, y: relief(bx, bz), z: bz, s: 4.2 + hash(i * 5) * 3, r: hash(i * 31) * 6.28 });
+      }
+      for (i = 0; i < 70; i++) {
+        an = hash(i * 41 + 3) * Math.PI * 2; rr = 240 + hash(i * 43) * 420; bx = Math.cos(an) * rr; bz = Math.sin(an) * rr * 1.2;
+        if (Math.abs(bx) < 225 && Math.abs(bz) < 325) continue;
+        lots[i % 3 ? 'rocher_' + (1 + i % 2) : 'buisson_1'].push({ x: bx, y: relief(bx, bz) - 0.5, z: bz, s: 3 + hash(i * 47) * 6, r: hash(i) * 6.28 });
+      }
+      // Hameaux et moulins dans la campagne, loin derrière les lignes
+      [[-330, -420], [360, -380], [-380, 300], [340, 420], [-300, 480], [420, 120]].forEach(function (p, j) {
+        for (var n = 0; n < 4; n++) { var hx2 = p[0] + (hash(j * 9 + n) - 0.5) * 50, hz2 = p[1] + (hash(j * 7 + n * 3) - 0.5) * 50; lots['maison_' + (1 + (n + j) % 2)].push({ x: hx2, y: relief(hx2, hz2), z: hz2, s: 2.2, r: hash(j + n * 5) * 6.28 }); }
+        if (j % 2 === 0) lots.moulin.push({ x: p[0] + 40, y: relief(p[0] + 40, p[1]), z: p[1], s: 2.3, r: hash(j) * 6.28 });
+      });
+      Object.keys(lots).forEach(function (id) { semer(id, lots[id]); });
+    }
 
     // ---------- Remparts et ville (sièges) ----------
     var murs = [];
@@ -149,12 +196,25 @@
         gravats.position.set(cx, 0, zM); gravats.visible = false; scene.add(gravats);
         murs.push({ seg: s, mesh: g, gravats: gravats });
       });
-      for (var t = 0; t <= m.segs.length; t++) { // tours
+      if (avecBlender) {
+        var tours = [];
+        for (var t = 0; t <= m.segs.length; t++) tours.push({ x: X(t * L / m.segs.length), z: zM, s: 2.6, sy: (hMur + 10) / 12, r: t * 0.9 });
+        semer('tour_occident', tours);
+      } else for (var t = 0; t <= m.segs.length; t++) { // tours
         var tour = new T.Mesh(new T.CylinderGeometry(7, 8, hMur + 10, 10), matPierre);
         tour.position.set(X(t * L / m.segs.length), (hMur + 10) / 2, zM); tour.castShadow = true; scene.add(tour);
         var toit = new T.Mesh(new T.ConeGeometry(9, 10, 10), matToit);
         toit.position.set(X(t * L / m.segs.length), hMur + 15, zM); scene.add(toit);
       }
+      if (avecBlender) {
+        var mais = { maison_1: [], maison_2: [] };
+        for (var n3 = 0; n3 < 40; n3++) {
+          var hx3 = (hash(n3 * 19) - 0.5) * (L + 120), hz3 = zM + m.dedans * (30 + hash(n3 * 23) * 170 + 90);
+          mais['maison_' + (1 + n3 % 2)].push({ x: hx3, z: hz3, s: 2 + hash(n3) * 0.8, r: Math.round(hash(n3 * 3) * 4) * Math.PI / 2 });
+        }
+        semer('maison_1', mais.maison_1); semer('maison_2', mais.maison_2);
+        semer('eglise', [{ x: 30, z: zM + m.dedans * 180, s: 1.7, r: m.dedans < 0 ? 0 : Math.PI }]);
+      } else {
       // Maisons de la ville derrière les murs.
       for (var n2 = 0; n2 < 34; n2++) {
         var hx = (hash(n2 * 19) - 0.5) * (L + 120), loin = 30 + hash(n2 * 23) * 170;
@@ -169,6 +229,7 @@
       eglise.position.set(30, 20, zM + m.dedans * 180); eglise.castShadow = true; scene.add(eglise);
       var fleche = new T.Mesh(new T.ConeGeometry(8, 18, 4), matToit);
       fleche.position.set(30, 49, zM + m.dedans * 180); fleche.rotation.y = Math.PI / 4; scene.add(fleche);
+      }
     }
 
     // ---------- Soldats (maillages instanciés) ----------

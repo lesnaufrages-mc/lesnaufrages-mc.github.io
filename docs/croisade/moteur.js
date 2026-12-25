@@ -902,6 +902,77 @@ var Moteur = (function () {
   };
   M.PROPS = P;
 
+  // ---- Décors refaits dans Blender (modeles-blender.js) : remplacent les anciens blocs quand ils sont chargés
+  var BL = window.FF_BLENDER || {}, GEO_BL = {};
+  var MAT_BL = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function geoBlender(id) {
+    if (GEO_BL[id]) return GEO_BL[id];
+    var d = BL[id]; if (!d) return null;
+    var pb = b64(d.p), q = new Int16Array(pb.buffer, 0, pb.length / 2), cb = b64(d.c);
+    var pos = new Float32Array(q.length), col = new Float32Array(q.length);
+    for (var i = 0; i < q.length; i++) pos[i] = q[i] * d.e;
+    for (var t = 0; t < d.t; t++) for (var k = 0; k < 3; k++) for (var c = 0; c < 3; c++) col[t * 9 + k * 3 + c] = cb[t * 3 + c] / 255;
+    var g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    g.setAttribute('color', new T.BufferAttribute(col, 3));
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    return (GEO_BL[id] = g);
+  }
+  M.aBlender = function (id) { return !!BL[id]; };
+  // Renvoie un groupe contenant le modèle Blender (ou null s'il manque)
+  M.blender = function (id, x, z, s, ang, ombre) {
+    var g0 = geoBlender(id); if (!g0) return null;
+    var g = new T.Group(), m = new T.Mesh(g0, MAT_BL);
+    m.castShadow = ombre !== false; m.receiveShadow = true; g.add(m);
+    g.position.set(x || 0, 0, z || 0); if (s) g.scale.setScalar(s); g.rotation.y = ang || 0;
+    return g;
+  };
+  var ANCIEN = { arbre: P.arbre, palmier: P.palmier, rocher: P.rocher, tour: P.tour, muraille: P.muraille, tente: P.tente };
+  function sable(c) { return c === 0xc19a6b || c === 0xb08d5f || c === 0xc8b48a || c === 0xd8c39a; }
+  if (BL.chene_1) {
+    P.arbre = function (x, z, s, r) {
+      var id = r() < 0.5 ? 'sapin_' + (1 + Math.floor(r() * 2)) : 'chene_' + (1 + Math.floor(r() * 3));
+      return M.blender(id, x, z, s, r() * 6.28);
+    };
+    P.palmier = function (x, z, s, r) { return M.blender('palmier_' + (1 + Math.floor(r() * 2)), x, z, s, r() * 6.28); };
+    P.rocher = function (x, z, s, couleur) {
+      if (couleur === 0xdfe3e6) return ANCIEN.rocher(x, z, s, couleur); // rochers enneigés : on garde l'ancien
+      var g = M.blender(sable(couleur) ? 'rocher_3' : 'rocher_' + (1 + (Math.abs(Math.round(x * 7 + z * 3)) % 2)), x, z, s, x * 3 + z);
+      g.scale.y = s * 0.85; return g;
+    };
+    P.buisson = function (x, z, s, r) { return M.blender('buisson_' + (1 + Math.floor(r() * 2)), x, z, s, r() * 6.28); };
+    P.tour = function (x, z, h, couleur) {
+      var g = M.blender(couleur && !sable(couleur) ? 'tour_occident' : 'tour_orient', x, z, 1, (x + z) * 0.7);
+      g.scale.set(1, h / 12, 1); return g;
+    };
+    P.muraille = function (x, z, longueur, ang, h, couleur) {
+      var g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ang;
+      var n = Math.max(1, Math.round(longueur / 8)), l = longueur / n, id = couleur && !sable(couleur) ? 'muraille_occident' : 'muraille_orient';
+      for (var i = 0; i < n; i++) { var s = M.blender(id, -longueur / 2 + l * (i + 0.5), 0, 1); s.scale.set(l / 8, h / 9, 1); g.add(s); }
+      return g;
+    };
+    P.tente = function (x, z, couleur) { return M.blender(couleur === 0xf8f9f9 ? 'tente_a' : 'tente_b', x, z, 0.9, x * 2 + z); };
+  }
+  // Collines lointaines pour fermer l'horizon (vert ou sable)
+  M.collines = function (variante, parent, rot) {
+    var g = M.blender('collines_' + variante, 0, 0, 1, rot || 0, false); if (g) (parent || scene).add(g); return g;
+  };
+  // Enceinte d'une ville : courtines + tours, une porte fortifiée au sud (+Z)
+  M.enceinte = function (parent, R, style) {
+    if (!BL.muraille_occident) return;
+    var occ = style === 'occident' || style === 'byzance', coul = occ ? 0xa8a296 : 0xd8c39a, n = 14;
+    for (var i = 0; i < n; i++) {
+      var a0 = i / n * Math.PI * 2 + Math.PI / 2 + Math.PI / n, a1 = a0 + Math.PI * 2 / n;
+      parent.add(P.tour(Math.cos(a0) * R, Math.sin(a0) * R, 13, coul));
+      if (i === n - 1) continue; // la porte au sud
+      var am = (a0 + a1) / 2, L = 2 * R * Math.sin(Math.PI / n) - 4.5;
+      parent.add(P.muraille(Math.cos(am) * R * Math.cos(Math.PI / n), Math.sin(am) * R * Math.cos(Math.PI / n), L, -am + Math.PI / 2, 9.5, coul));
+    }
+    var pg = M.blender(occ ? 'porte_occident' : 'porte_orient', 0, R * Math.cos(Math.PI / n), 1.1, 0);
+    if (pg) parent.add(pg);
+  };
+
   // Construit un décor de bataille. Renvoie { obstacles: [{x,z,r}], forme: {type:'cercle',r} | {type:'rect',w,h} }
   M.construireDecor = function (nom, graine, opt) {
     var D = DECORS[nom] || DECORS.plaine;
@@ -937,6 +1008,8 @@ var Moteur = (function () {
     }
     scene.add(sol(D.sol, R0, graine || 7));
     var style = 'occident';
+    if (['plaine', 'foret', 'montagne', 'desert', 'ville', 'nuit', 'remparts'].indexOf(nom) >= 0) M.collines(nom === 'desert' || nom === 'remparts' ? 'sable' : 'vert', scene, graine || 0);
+    if (P.buisson && (nom === 'plaine' || nom === 'foret')) anneauProps(nom === 'foret' ? 26 : 16, R0 + 1, 50, function (x, z) { scene.add(P.buisson(x, z, 0.8 + r() * 0.6, r)); });
     if (nom === 'foret') {
       anneauProps(70, R0 + 2, 70, function (x, z) { scene.add(P.arbre(x, z, 0.9 + r() * 0.7, r)); });
       for (var i = 0; i < 5; i++) { var a = r() * 6.28, d = 7 + r() * 11; var x = Math.cos(a) * d, z = Math.sin(a) * d; ajout(P.arbre(x, z, 0.9, r), x, z, 0.7); }

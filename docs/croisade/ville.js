@@ -1101,6 +1101,8 @@
     sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
     var place = new T.Mesh(new T.CircleGeometry(V.rayon + 1, 32), M.mat(style === 'occident' ? 0xb3ab9a : 0xe8d8b0));
     place.rotation.x = -Math.PI / 2; place.position.y = 0.02; place.receiveShadow = true; scene.add(place);
+    // Enceinte et collines faites dans Blender
+    if (M.enceinte) { M.enceinte(scene, V.rayon + 27, style); M.collines(style === 'occident' ? 'vert' : 'sable', scene, 1.3); }
     // Bâtiments où l'on peut entrer : chacun prend une place autour de la grand-place
     var bats = V.cfg.batiments || [], pris = [];
     bats.forEach(function (B, k) {
@@ -1178,6 +1180,7 @@
     sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
     var place = new T.Mesh(new T.CircleGeometry(10, 24), M.mat(orient ? 0xe2cc98 : 0x9c8462));
     place.rotation.x = -Math.PI / 2; place.position.y = 0.02; place.receiveShadow = true; scene.add(place);
+    if (M.collines) M.collines(style === 'occident' ? 'vert' : 'sable', scene, 2.1);
     var chemin = M.boite(3, 0.04, 30, orient ? 0xe2cc98 : 0x9c8462, scene, 0, 0.03, 20, { ombre: false }); chemin.receiveShadow = true;
     scene.add(puits(0, 0)); V.obstacles.push({ x: 0, z: 0, r: 1.3 });
     // Maisons (chaumières ou maisons de terre) en cercle, sauf au sud (chemin) et au nord (l'ancien)

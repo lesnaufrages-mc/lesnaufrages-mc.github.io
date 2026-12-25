@@ -32,6 +32,6 @@
 - [Presse et créateurs](https://lesnaufrages.net/presse/)
 
 ## Contact
-- [À propos](https://lesnaufrages.net/a-propos/)
+- [À propos](https://lesnaufrages.net/a-propos/) (English: https://lesnaufrages.net/en/about/)
 - [Page contact](https://lesnaufrages.net/contact/)
 - lesnaufragees@gmail.com

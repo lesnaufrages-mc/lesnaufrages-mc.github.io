@@ -30,6 +30,7 @@ import { donnerSeparateurs, surveillerSeparateurs } from './separateurs-membres.
 import { verifierTags, changementUtilisateur, verifierAnniversaires, rappelVote, promotions, palierBoost, actionsCommunaute } from './communaute.js';
 import { actionsTournoi, interactionTournoi } from './tournois.js';
 import { verifierMods } from './mods.js';
+import { brancherTicketsBugs, interactionTicketsBugs } from './tickets-bugs.js';
 import { preparerCroissance, verifierConcours, corrigerAnnoncesConcours, arriveeInvitation, departInvitation, messageBump, actionsCroissance } from './croissance.js';
 
 verifierConfig();
@@ -185,6 +186,7 @@ client.on(Events.InteractionCreate, async (i) => {
     if (await interactionRoles(i)) return;
     if (await interactionAbsences(i)) return;
     if (await interactionTournoi(i)) return;
+    if (await interactionTicketsBugs(i)) return;
     if (!i.isChatInputCommand()) return;
     const action = actions[i.commandName] ?? actionsStaff[i.commandName] ?? actionsRoles[i.commandName] ?? actionsAbsences[i.commandName] ?? actionsCroissance[i.commandName] ?? actionsCommunaute[i.commandName] ?? actionsTournoi[i.commandName] ?? ({ 'ranger-roles': async (x) => { await x.deferReply({ flags: MessageFlags.Ephemeral }); const r = await rangerToutesLesCategories(x.guild); await x.editReply(`🗂️ Rangement : ${r.bouges ?? 0} rôle(s) déplacé(s)${r.erreurs?.length ? `, erreurs : ${r.erreurs.join(' | ').slice(0, 1500)}` : ''}${r.message ? ` (${r.message})` : ''}`); } })[i.commandName] ?? ({ actus: commandeActus, serveur: commandeServeur, changelog: commandeChangelog, rapport: commandeRapport, maintenance: commandeMaintenance, 'roles-minecraft': commandeRolesMinecraft, vote: commandeVote, sondage: commandeSondage, guard: commandeGuard, avertissements: commandeAvertissements, traduction: commandeTraduction })[i.commandName];
     if (action) await action(i);
@@ -215,6 +217,7 @@ const actions = {
       '**Modération** : `/clear`, `/mute`, `/roles`, `/avertissements` (anti-pub : liens d\'autres serveurs effacés + avertissement)',
       '**Staff** : `/staff-setup` (crée les rôles), `/recrutement` (ouvre les candidatures), `/actus` (poste la dernière actu du site)',
       '**Garde anti-nuke** : `/guard statut` (permissions, salon des rapports), `/guard confiance`, `/guard activer` (propriétaire seulement)',
+      '**Tickets** : dans chaque ticket ouvert avec Ticket Tool, le bot propose le formulaire « Bug d\'un mod / d\'un jeu » et prévient l\'équipe technique',
       '**Absences du staff** : `/absences-setup` (poste le panneau), `/absences planning`, `/absences declarer-pour`',
       '**Rapport du lundi** : `/changelog ajouter` (noter un changement du serveur), `/changelog voir`, `/rapport` (aperçu ou publication), `/maintenance` (annoncer une maintenance)',
       '**Rôles** : `/roles-setup` (crée les rôles), `/reglement` (bouton J\'accepte), `/roles-panneau` (menus de rôles), `/roles-minecraft` (rôles des grades du serveur MC)',
@@ -298,6 +301,7 @@ async function verifierRappel() {
 brancherGuard(client);
 brancherAntipub(client);
 brancherVocaux(client);
+brancherTicketsBugs(client); // assistance dans les tickets de Ticket Tool (bugs des mods et des jeux)
 client.login(config.token);
 
 // Remerciement automatique dans #boost à chaque nouveau boost.

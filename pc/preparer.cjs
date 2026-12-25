@@ -32,6 +32,12 @@ for (const f of ['index.html', 'jeu.js', 'couronne-ui.js']) {
 const mod = (p) => require.resolve(p, { paths: [ICI] });
 fs.copyFileSync(mod('three/build/three.min.js'), path.join(APP, 'vendor', 'three.min.js'));
 // Les polices (Cinzel…) sont déjà dans docs/strategie/polices/ : copiées avec le jeu.
+// Décors faits dans Blender, partagés avec Ferrum et Fides (docs/croisade/modeles-blender.js).
+fs.copyFileSync(path.join(ICI, '..', 'docs', 'croisade', 'modeles-blender.js'), path.join(APP, 'modeles-blender.js'));
+{
+  const p = path.join(APP, 'index.html');
+  fs.writeFileSync(p, fs.readFileSync(p, 'utf8').split('../croisade/modeles-blender.js').join('modeles-blender.js'));
+}
 
 // 3. Icône de l'exécutable.
 fs.mkdirSync(path.join(ICI, 'build'), { recursive: true });

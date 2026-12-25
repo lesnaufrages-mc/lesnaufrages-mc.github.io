@@ -38,6 +38,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
 /* Menu */
 #menu{align-items:center;justify-content:center;padding:24px 16px;text-align:center;
   background:radial-gradient(ellipse 70% 60% at 50% 35%,#211c15,transparent 75%),var(--bg)}
+/* Fond rendu dans Blender (forteresse au coucher du soleil), assombri pour garder le texte lisible */
+#menu{background:radial-gradient(ellipse 40% 60% at 50% 45%,rgba(14,12,9,.82),rgba(14,12,9,.55)),url(fond-menu.webp) center 30%/cover,var(--bg)}
+@media (max-width:700px){#menu{background:radial-gradient(ellipse 80% 55% at 50% 45%,rgba(14,12,9,.8),rgba(14,12,9,.9) 85%),url(fond-menu-mobile.webp) center 30%/cover,var(--bg)}}
 #menu::before{content:"";position:absolute;inset:14px;border:1px solid var(--line);outline:1px solid #241f17;outline-offset:5px;pointer-events:none}
 #menu>*{position:relative}
 #menu h1{font-family:Cinzel,Georgia,serif;font-size:clamp(36px,11vw,64px);margin:0;letter-spacing:.14em;font-weight:900;line-height:1.02;color:#e3dccb;text-shadow:0 2px 0 #000,0 0 30px rgba(0,0,0,.8)}
@@ -411,7 +414,8 @@ a.btn.or{color:#140e05}
 <script src="tableaux.js?v=15"></script>
 <script src="portraits.js?v=15"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="bataille3d.js?v=15"></script>
+<script src="../croisade/modeles-blender.js?v=2"></script>
+<script src="bataille3d.js?v=16"></script>
 <script src="couronne-donnees.js?v=15"></script>
 <script src="couronne.js?v=15"></script>
 <script src="jeu.js?v=15"></script>

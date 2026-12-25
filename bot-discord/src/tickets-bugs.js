@@ -6,14 +6,14 @@ import {
 } from 'discord.js';
 
 // ============================================================================
-// Assistance technique dans les tickets de Ticket Tool (bugs des mods et des jeux)
+// Assistance dans les tickets de Ticket Tool
 // Les tickets sont ouverts avec Ticket Tool, déjà présent sur le Discord.
 // Naufragés Bot intervient UNIQUEMENT dans ces tickets : dès que Ticket Tool
-// poste son message d'accueil dans un salon tout neuf, le bot propose trois
-// boutons (bug d'un mod, bug d'un jeu, autre demande). Pour un bug, un court
-// formulaire recueille les informations utiles, le bot répond avec un récapitulatif
-// et les vérifications adaptées au jeu, marque le ticket comme prioritaire et
-// prévient l'équipe technique (rôle mentionné, jamais @everyone).
+// poste son message d'accueil dans un salon tout neuf, le bot propose cinq
+// boutons (bug d'un mod, bug d'un jeu, serveur Minecraft, recrutement, autre).
+// Chaque type a son court formulaire et sa réponse adaptée. Un bug est marqué
+// prioritaire (préfixe 🔴) et l'équipe technique est prévenue (rôle mentionné,
+// jamais @everyone). Le rôle 🔥・Staff, réglé dans Ticket Tool, voit tous les tickets.
 // Textes en français puis en anglais : les joueurs des mods viennent de Nexus et Steam.
 // ============================================================================
 
@@ -155,20 +155,106 @@ export function choisirConseil(quoi, reste = '') {
 export function messageAccueil() {
   const embed = new EmbedBuilder()
     .setColor(BLEU)
-    .setTitle('🛠️ Assistance technique · Technical support')
+    .setTitle('🛠️ Votre demande · Your request')
     .setDescription(
-      'Bonjour et merci de nous contacter. Ce ticket est traité en priorité s\'il concerne un **bug d\'un de nos mods ou de nos jeux**. '
-      + 'Choisissez le type de demande ci-dessous : un court formulaire nous donnera les informations nécessaires pour vous aider rapidement.\n\n'
-      + '*Hello and thank you for reaching out. Bug reports for **our mods and games** are handled first. '
-      + 'Please pick your request type below: a short form will give us what we need to help you quickly.*',
+      'Pour que la bonne personne vous réponde rapidement, choisissez le type de votre demande ci-dessous. '
+      + 'Un court formulaire nous donnera ensuite les informations utiles.\n\n'
+      + '🧩 **Bug d\'un mod** ou 🎮 **bug d\'un jeu** : traités en priorité\n'
+      + '⛏️ **Serveur Minecraft** : grade, achat, problème en jeu\n'
+      + '📨 **Recrutement** : rejoindre l\'équipe\n'
+      + '💬 **Autre demande**\n\n'
+      + '*So that the right person can help you quickly, please pick your request type below. '
+      + 'A short form will then give us the details we need. Bug reports for our mods and games are handled first.*',
     )
     .setFooter({ text: 'Les Naufragés · lesnaufrages.net' });
   const boutons = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('tkb:mod').setLabel('Bug d\'un mod · Mod bug').setEmoji('🧩').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('tkb:jeu').setLabel('Bug d\'un jeu · Game bug').setEmoji('🎮').setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId('tkb:autre').setLabel('Autre demande · Other').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId('tkb:mod').setLabel('Bug d\'un mod · Mod bug').setEmoji('🧩').setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId('tkb:jeu').setLabel('Bug d\'un jeu · Game bug').setEmoji('🎮').setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId('tkb:serveur').setLabel('Serveur Minecraft').setEmoji('⛏️').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('tkb:recrutement').setLabel('Recrutement · Staff').setEmoji('📨').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId('tkb:autre').setLabel('Autre · Other').setEmoji('💬').setStyle(ButtonStyle.Secondary),
   );
   return { embeds: [embed], components: [boutons] };
+}
+
+// Formulaires « Serveur Minecraft » et « Recrutement »
+export function formulaireAutre(type) {
+  const champ = (id, label, style, requis, placeholder, max) => new ActionRowBuilder().addComponents(
+    new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(style).setRequired(requis)
+      .setPlaceholder(placeholder).setMaxLength(max),
+  );
+  if (type === 'serveur') {
+    return new ModalBuilder().setCustomId('tkb:form:serveur').setTitle('Serveur Minecraft')
+      .addComponents(
+        champ('pseudo', 'Pseudo en jeu · In-game name', TextInputStyle.Short, true, 'Ex. Steve_42', 40),
+        champ('edition', 'Édition · Edition', TextInputStyle.Short, true, 'Java ou Bedrock · Java or Bedrock', 40),
+        champ('sujet', 'Sujet · Topic', TextInputStyle.Short, true, 'Grade, achat, bug en jeu… · Rank, purchase, in-game bug…', 100),
+        champ('details', 'Détails · Details', TextInputStyle.Paragraph, true,
+          'Ce qui s\'est passé, où et quand. · What happened, where and when.', 1500),
+      );
+  }
+  return new ModalBuilder().setCustomId('tkb:form:recrutement').setTitle('Recrutement · Recruitment')
+    .addComponents(
+      champ('poste', 'Poste visé · Role applied for', TextInputStyle.Short, true, 'Modo, Helper, Builder, Dev, Animateur…', 60),
+      champ('age', 'Âge · Age', TextInputStyle.Short, true, 'Ex. 19', 3),
+      champ('dispo', 'Disponibilités · Availability', TextInputStyle.Short, true, 'Ex. soirs et week-ends · evenings and weekends', 100),
+      champ('experience', 'Expérience · Experience', TextInputStyle.Paragraph, true,
+        'Postes occupés, compétences… · Previous roles, skills…', 1000),
+      champ('motivation', 'Motivation', TextInputStyle.Paragraph, true,
+        'Pourquoi nous rejoindre ? · Why join the team?', 1000),
+    );
+}
+
+export function messageServeur({ pseudo, edition, sujet, details, auteurId }) {
+  const achat = /achat|grade|tebex|paiement|payé|paye|purchase|rank|payment|vip|matelot|corsaire|amiral/i.test(`${sujet} ${details}`);
+  const recap = new EmbedBuilder()
+    .setColor(BLEU)
+    .setTitle('⛏️ Demande serveur Minecraft · Minecraft server request')
+    .addFields(
+      { name: 'Pseudo · Name', value: pseudo.slice(0, 1024), inline: true },
+      { name: 'Édition · Edition', value: edition.slice(0, 1024), inline: true },
+      { name: 'Sujet · Topic', value: sujet.slice(0, 1024), inline: true },
+      { name: 'Détails · Details', value: details.slice(0, 1024) },
+    )
+    .setTimestamp(new Date());
+  const aide = new EmbedBuilder()
+    .setColor(BLEU)
+    .setTitle('✅ Merci, votre demande est enregistrée · Thank you, your request is logged')
+    .setDescription(
+      'Un membre de l\'équipe du serveur vous répondra ici dès que possible.'
+      + (achat
+        ? ' Pour un grade ou un achat, gardez à portée de main votre numéro de transaction Tebex et l\'adresse e-mail utilisée lors du paiement ; ne publiez pas ces informations ici, nous vous les demanderons en privé si nécessaire.'
+        : ' Une capture d\'écran ou une courte vidéo nous aide beaucoup ; vous pouvez l\'ajouter directement dans ce salon.')
+      + '\n\n*A server team member will reply here as soon as possible.'
+      + (achat
+        ? ' For a rank or a purchase, keep your Tebex transaction number and the e-mail address used for payment at hand; please do not post them here, we will ask privately if needed.*'
+        : ' A screenshot or a short video helps a lot; you can add it right here.*'),
+    );
+  return { content: `<@${auteurId}>`, embeds: [recap, aide], allowedMentions: { users: [auteurId] } };
+}
+
+export function messageRecrutement({ poste, age, dispo, experience, motivation, auteurId }) {
+  const recap = new EmbedBuilder()
+    .setColor(BLEU)
+    .setTitle('📨 Candidature · Application')
+    .addFields(
+      { name: 'Poste · Role', value: poste.slice(0, 1024), inline: true },
+      { name: 'Âge · Age', value: age.slice(0, 1024), inline: true },
+      { name: 'Disponibilités · Availability', value: dispo.slice(0, 1024), inline: true },
+      { name: 'Expérience · Experience', value: experience.slice(0, 1024) },
+      { name: 'Motivation', value: motivation.slice(0, 1024) },
+    )
+    .setTimestamp(new Date());
+  const aide = new EmbedBuilder()
+    .setColor(BLEU)
+    .setTitle('✅ Merci pour votre candidature · Thank you for applying')
+    .setDescription(
+      'Les responsables du recrutement étudient chaque candidature avec attention et vous répondront ici. '
+      + 'Si votre profil correspond, un court entretien vocal pourra vous être proposé. Merci de ne pas relancer l\'équipe en message privé.\n\n'
+      + '*Our recruitment leads review every application carefully and will reply here. '
+      + 'If your profile is a match, a short voice interview may be offered. Please do not chase the team by private message.*',
+    );
+  return { content: `<@${auteurId}>`, embeds: [recap, aide], allowedMentions: { users: [auteurId] } };
 }
 
 export function formulaire(type) {
@@ -273,11 +359,15 @@ export async function interactionTicketsBugs(i) {
   }
   if (i.isButton()) {
     if (ticket.etat === 'rapport') {
-      await i.reply({ content: 'Un rapport a déjà été envoyé dans ce ticket. · A report has already been sent in this ticket.', flags: MessageFlags.Ephemeral });
+      await i.reply({ content: 'Une demande a déjà été envoyée dans ce ticket. · A request has already been sent in this ticket.', flags: MessageFlags.Ephemeral });
       return true;
     }
     if (id === 'tkb:mod' || id === 'tkb:jeu') {
       await i.showModal(formulaire(id.slice(4)));
+      return true;
+    }
+    if (id === 'tkb:serveur' || id === 'tkb:recrutement') {
+      await i.showModal(formulaireAutre(id.slice(4)));
       return true;
     }
     if (id === 'tkb:autre') {
@@ -286,6 +376,19 @@ export async function interactionTicketsBugs(i) {
       await i.channel.send({ embeds: [messageAutre()] });
       return true;
     }
+  }
+  if (i.isModalSubmit() && (id === 'tkb:form:serveur' || id === 'tkb:form:recrutement')) {
+    const v = (c) => i.fields.getTextInputValue(c)?.trim() || '';
+    const type = id.split(':')[2];
+    const msg = type === 'serveur'
+      ? messageServeur({ pseudo: v('pseudo'), edition: v('edition'), sujet: v('sujet'), details: v('details'), auteurId: i.user.id })
+      : messageRecrutement({ poste: v('poste'), age: v('age'), dispo: v('dispo'), experience: v('experience'), motivation: v('motivation'), auteurId: i.user.id });
+    maj(i.channelId, { etat: 'rapport', type, auteur: i.user.id, rapport: Date.now() });
+    await i.deferUpdate();
+    await i.message?.edit({ components: [] }).catch(() => {});
+    const envoye = await i.channel.send(msg);
+    await envoye.pin().catch(() => {});
+    return true;
   }
   if (i.isModalSubmit() && id.startsWith('tkb:form:')) {
     const type = id.split(':')[2] === 'mod' ? 'mod' : 'jeu';

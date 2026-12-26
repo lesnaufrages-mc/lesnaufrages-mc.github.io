@@ -1095,10 +1095,65 @@
     M.lancer({ type: 'ville', maj: maj, quitter: nettoyer, verrou: !M.mobile });
   };
 
+  // Détails historiques faits dans Blender : cathédrale gothique ou grande mosquée, donjon ou citadelle,
+  // maisons de pierre le long des remparts, puits, calvaire, et la campagne autour (champs, vignes, vergers, oliveraies, moulins).
+  // Renvoie les angles occupés par les grands monuments (pour ne pas y mettre de maisons).
+  function detailsVille(scene, style, r) {
+    if (!M.aBlender('cathedrale')) return [];
+    var orient = style === 'orient', occ = style === 'occident', i, a, d, g;
+    var aC = -Math.PI / 2 + 0.95, aD = -Math.PI / 2 - 1.0;
+    function face(a) { return Math.atan2(-Math.cos(a), -Math.sin(a)); } // façade tournée vers la place
+    function pose(id, a, d, s, rot, ombre) { var o = M.blender(id, Math.cos(a) * d, Math.sin(a) * d, s, rot == null ? face(a) : rot, ombre); if (o) scene.add(o); return o; }
+    // Grand monument religieux et donjon (ou citadelle)
+    if (orient) pose('mosquee', aC, 34.5, 0.6);
+    else pose('cathedrale', aC, 33, 0.52);
+    if (occ) pose('donjon', aD, 37, 0.85);
+    else { g = pose(orient ? 'tour_orient' : 'tour_occident', aD, 38, 1.5); if (g) g.scale.y = 1.7; }
+    // Maisons hautes entre les quartiers et le rempart
+    var porte = Math.PI / 2, ids = orient || style === 'byzance' ? ['maison_orient_1', 'maison_orient_2', 'maison_orient_3'] : ['maison_pierre_1', 'maison_pierre_2'];
+    for (i = 0; i < 32; i++) {
+      a = i / 32 * Math.PI * 2;
+      if (Math.abs(difAngle(a, porte)) < 0.3 || Math.abs(difAngle(a, aC)) < 0.42 || Math.abs(difAngle(a, aD)) < 0.36) continue;
+      if (orient && i % 5 === 2) { pose('souk', a, 41.5, 0.8); continue; }
+      pose(ids[Math.floor(r() * ids.length)], a, 41.2 + r() * 0.8, 0.85 + r() * 0.1);
+    }
+    // Sur la place : puits, et calvaire (ou cyprès)
+    pose('puits', 0, 0, 1, 0.4).position.set(7, 0, -12); V.obstacles.push({ x: 7, z: -12, r: 1.4 });
+    if (!orient) { g = M.blender('calvaire', -7, -12.5, 1, 0); scene.add(g); V.obstacles.push({ x: -7, z: -12.5, r: 1.4 }); }
+    else [[-6.5, -16.5], [6.5, -16.8]].forEach(function (p) { scene.add(M.blender('cypres_1', p[0], p[1], 0.8, 0)); V.obstacles.push({ x: p[0], z: p[1], r: 0.6 }); });
+    // La campagne hors les murs
+    var anneau = new T.Mesh(new T.RingGeometry(48.5, 96, 48, 1), M.mat(orient ? 0xd6c08e : 0x86a356));
+    anneau.rotation.x = -Math.PI / 2; anneau.position.y = 0.01; anneau.receiveShadow = true; scene.add(anneau);
+    var route = M.boite(4, 0.04, 48, orient ? 0xe6d3a6 : 0x9c8462, scene, 0, 0.03, 72, { ombre: false }); route.receiveShadow = true;
+    var cultures = orient ? ['champ_ble', 'champ_vert', 'champ_labour'] : ['champ_ble', 'champ_vert', 'champ_labour', 'champ_vigne'];
+    for (i = 0; i < 18; i++) {
+      a = i / 18 * Math.PI * 2 + r() * 0.2; d = 58 + r() * 24;
+      if (Math.abs(difAngle(a, porte)) < 0.14) continue;
+      var id = cultures[Math.floor(r() * cultures.length)];
+      pose(id, a, d, 1 + r() * 0.3, -a + (r() < 0.5 ? 0 : Math.PI / 2), false);
+      if (id === 'champ_ble' && !orient) pose('meule_' + (1 + (i % 2)), a + 0.1, d + 7, 1, r() * 6, false);
+    }
+    for (i = 0; i < 26; i++) {
+      a = r() * Math.PI * 2; d = 54 + r() * 34;
+      if (Math.abs(difAngle(a, porte)) < 0.1) continue;
+      var t = orient ? (i % 4 === 0 ? 'palmier_' + (1 + i % 2) : i % 7 === 1 ? 'cypres_1' : 'olivier_' + (1 + i % 2)) : (i % 3 === 0 ? 'olivier_1' : 'chene_' + (1 + i % 3));
+      if (!orient && i % 3 === 0) t = 'chene_' + (1 + (i % 2));
+      pose(t, a, d, 0.9 + r() * 0.3, r() * 6, false);
+    }
+    if (!orient) { pose('moulin', 0.4, 74, 1, -0.4); pose('moulin', Math.PI + 0.7, 70, 1, 2.6); }
+    for (i = 0; i < 5; i++) {
+      a = 0.9 + i * 1.15 + r() * 0.2; d = 62 + r() * 16;
+      if (Math.abs(difAngle(a, porte)) < 0.2) continue;
+      pose(orient ? 'maison_orient_' + (1 + i % 3) : 'maison_' + (1 + i % 2), a, d, 0.9, r() * 6, false);
+    }
+    return [aC, aD];
+  }
+
   function construireVille(scene, style, r, L, nuit) {
     var i, a;
-    var sol = new T.Mesh(new T.CircleGeometry(60, 40), M.mat(style === 'occident' ? 0x9e9a8f : 0xd8c8a0));
+    var sol = new T.Mesh(new T.CircleGeometry(M.aBlender('cathedrale') ? 49 : 60, 40), M.mat(style === 'occident' ? 0x9e9a8f : 0xd8c8a0));
     sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+    var LM = detailsVille(scene, style, r);
     var place = new T.Mesh(new T.CircleGeometry(V.rayon + 1, 32), M.mat(style === 'occident' ? 0xb3ab9a : 0xe8d8b0));
     place.rotation.x = -Math.PI / 2; place.position.y = 0.02; place.receiveShadow = true; scene.add(place);
     // Enceinte et collines faites dans Blender
@@ -1131,12 +1186,13 @@
       if (Math.abs(difAngle(a, Math.PI / 2)) < 0.25) continue; // rue de la porte (sud = +Z)
       if (Math.abs(difAngle(a, -Math.PI / 2)) < 0.42) continue; // place du monument
       var d = V.rayon + 4 + r() * 2;
-      if (!pris.some(function (s) { return Math.abs(difAngle(a, s)) < 0.2; })) {
+      var libreLM = !LM.some(function (l) { return Math.abs(difAngle(a, l)) < 0.36; });
+      if (libreLM && !pris.some(function (s) { return Math.abs(difAngle(a, s)) < 0.2; })) {
         if (style === 'occident' && M.aObjet('maison') && r() < 0.6) { var mh = M.objetModele('maison'); mh.position.set(Math.cos(a) * (d + 0.8), 0, Math.sin(a) * (d + 0.8)); mh.rotation.y = -a - Math.PI / 2; mh.scale.setScalar(0.8); scene.add(mh); }
         else scene.add(M.PROPS.maison(Math.cos(a) * d, Math.sin(a) * d, -a - Math.PI / 2, style, r));
       }
       var d2 = V.rayon + 13 + r() * 6;
-      scene.add(M.PROPS.maison(Math.cos(a + 0.12) * d2, Math.sin(a + 0.12) * d2, -a - Math.PI / 2, style, r));
+      if (libreLM) scene.add(M.PROPS.maison(Math.cos(a + 0.12) * d2, Math.sin(a + 0.12) * d2, -a - Math.PI / 2, style, r));
     }
     scene.add(monument(L.religion, 0, -(V.rayon + 7), style));
     // Porte, avec les bannières du royaume
@@ -1214,7 +1270,16 @@
       a = i / 9 * Math.PI * 2 + 0.35;
       if (Math.abs(difAngle(a, Math.PI / 2)) < 0.3) continue;
       d = 30 + r() * 8;
-      scene.add(champ(Math.cos(a) * d, Math.sin(a) * d, 9 + r() * 4, 7 + r() * 3, -a, cultures[i % cultures.length]));
+      if (M.aBlender('champ_ble')) {
+        var idc = (orient ? ['champ_ble', 'champ_vert', 'champ_labour'] : ['champ_ble', 'champ_vert', 'champ_labour', 'champ_vigne'])[i % (orient ? 3 : 4)];
+        scene.add(M.blender(idc, Math.cos(a) * d, Math.sin(a) * d, 0.75, -a + Math.PI / 2, false));
+        if (!orient && idc === 'champ_ble') scene.add(M.blender('meule_' + (1 + i % 2), Math.cos(a + 0.2) * (d + 4), Math.sin(a + 0.2) * (d + 4), 0.9, i, false));
+      } else scene.add(champ(Math.cos(a) * d, Math.sin(a) * d, 9 + r() * 4, 7 + r() * 3, -a, cultures[i % cultures.length]));
+    }
+    // Calvaire à l'entrée du village, oliviers et cyprès en Orient
+    if (M.aBlender('calvaire')) {
+      if (!orient) { scene.add(M.blender('calvaire', -4.8, V.rayon + 3, 0.9, 0)); }
+      for (i = 0; i < 10; i++) { a = 0.6 + i * 0.55; d = 24 + (i % 3) * 3.5; if (orient) scene.add(M.blender(i % 4 === 3 ? 'cypres_1' : 'olivier_' + (1 + i % 2), Math.cos(a) * d, Math.sin(a) * d, 0.9, i, false)); }
     }
     for (i = 0; i < 16; i++) {
       a = r() * Math.PI * 2; d = 45 + r() * 20;

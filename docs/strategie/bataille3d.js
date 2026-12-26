@@ -144,6 +144,13 @@
       [[-330, -420], [360, -380], [-380, 300], [340, 420], [-300, 480], [420, 120]].forEach(function (p, j) {
         for (var n = 0; n < 4; n++) { var hx2 = p[0] + (hash(j * 9 + n) - 0.5) * 50, hz2 = p[1] + (hash(j * 7 + n * 3) - 0.5) * 50; lots['maison_' + (1 + (n + j) % 2)].push({ x: hx2, y: relief(hx2, hz2), z: hz2, s: 2.2, r: hash(j + n * 5) * 6.28 }); }
         if (j % 2 === 0) lots.moulin.push({ x: p[0] + 40, y: relief(p[0] + 40, p[1]), z: p[1], s: 2.3, r: hash(j) * 6.28 });
+        // Champs, vignes et meules autour du hameau
+        ['champ_ble', 'champ_vert', 'champ_labour', 'champ_vigne'].forEach(function (cid, c) {
+          if (!geoBlender(cid)) return;
+          var cx = p[0] + (c % 2 ? 1 : -1) * 55, cz = p[1] + (c < 2 ? 1 : -1) * 40;
+          (lots[cid] = lots[cid] || []).push({ x: cx, y: relief(cx, cz), z: cz, s: 2.4, r: hash(j * 3 + c) * 0.6 });
+          if (cid === 'champ_ble' && geoBlender('meule_1')) (lots.meule_1 = lots.meule_1 || []).push({ x: cx + 25, y: relief(cx + 25, cz), z: cz + 6, s: 2.2, r: 0 });
+        });
       });
       Object.keys(lots).forEach(function (id) { semer(id, lots[id]); });
     }
@@ -213,7 +220,14 @@
           mais['maison_' + (1 + n3 % 2)].push({ x: hx3, z: hz3, s: 2 + hash(n3) * 0.8, r: Math.round(hash(n3 * 3) * 4) * Math.PI / 2 });
         }
         semer('maison_1', mais.maison_1); semer('maison_2', mais.maison_2);
-        semer('eglise', [{ x: 30, z: zM + m.dedans * 180, s: 1.7, r: m.dedans < 0 ? 0 : Math.PI }]);
+        if (geoBlender('cathedrale')) {
+          // Ville plus historique : cathédrale gothique, donjon et maisons de pierre à colombages
+          semer('cathedrale', [{ x: 30, z: zM + m.dedans * 190, s: 1.5, r: m.dedans < 0 ? 0 : Math.PI }]);
+          semer('donjon', [{ x: -L * 0.3, z: zM + m.dedans * 120, s: 1.6, r: m.dedans < 0 ? 0 : Math.PI }]);
+          var mp = { maison_pierre_1: [], maison_pierre_2: [] };
+          for (var n4 = 0; n4 < 16; n4++) mp['maison_pierre_' + (1 + n4 % 2)].push({ x: (n4 - 7.5) * 14 + hash(n4 * 7) * 4, z: zM + m.dedans * (40 + hash(n4 * 11) * 10), s: 1.9, r: m.dedans < 0 ? 0 : Math.PI });
+          semer('maison_pierre_1', mp.maison_pierre_1); semer('maison_pierre_2', mp.maison_pierre_2);
+        } else semer('eglise', [{ x: 30, z: zM + m.dedans * 180, s: 1.7, r: m.dedans < 0 ? 0 : Math.PI }]);
       } else {
       // Maisons de la ville derrière les murs.
       for (var n2 = 0; n2 < 34; n2++) {

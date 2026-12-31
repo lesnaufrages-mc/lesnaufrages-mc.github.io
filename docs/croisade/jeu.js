@@ -2069,7 +2069,7 @@
   $('btnAide').onclick = function () { aide(); };
   $('btnTrailer').onclick = function () {
     var v = $('vidTrailer');
-    v.src = FF_LANGUE === 'en' ? 'video/trailer-en.mp4' : 'video/bande-annonce-fr.mp4';
+    v.src = FF_LANGUE === 'en' ? 'video/trailer-en.mp4?v=2' : 'video/bande-annonce-fr.mp4?v=2';
     $('fenTrailer').classList.remove('hide');
     try { var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
   };

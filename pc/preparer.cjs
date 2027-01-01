@@ -75,6 +75,8 @@ remplacer('index.html', [
   [ligne(/<script src="\.\.\/sauvegarde\.js"[^>]*><\/script>\n/, 'sauvegarde'), '', 'sauvegarde en ligne'],
   [ligne(/<script src="https:\/\/cdnjs\.cloudflare\.com[^"]*three\.min\.js"[^>]*><\/script>/, 'three.js'), '<script src="vendor/three.min.js"></script>', 'three.js'],
   [ligne(/<script src="\.\.\/site\.js"[^>]*><\/script>/, 'site.js'), '<script src="pc.js"></script>', 'site.js'],
+  // Caché dès l'affichage, sinon le bouton apparaît un instant avant que pc.js le retire.
+  ['<button class="btn bleu" id="bInstaller">', '<button class="btn bleu hide" id="bInstaller">', 'bouton Installer'],
   ['<link rel="icon" href="../icon.png">', '<link rel="icon" href="icone-192.png">', 'icône'],
   ['<a href="../conditions.html">', '<a href="' + SITE + '/conditions.html" target="_blank">', 'lien Conditions'],
   ['<a href="../confidentialite.html">', '<a href="' + SITE + '/confidentialite.html" target="_blank">', 'lien Confidentialité'],
